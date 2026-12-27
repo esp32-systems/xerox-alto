@@ -1,6 +1,6 @@
 # What was tried
 
-All on the PC, 27th December 2026. **Nothing has been tried on the board** : it was in use.
+27th December 2026, and on the PC but for the last part.
 
 ## The tests
 
@@ -36,5 +36,10 @@ By `control.py`, with pictures looked at.
 - With no ROMs it lists them, and starts when `control.py roms` has sent them. With no disk it asks for one.
 - The Windows version, under Wine : it starts, and its picture is the same as Linux's in every dot.
 - It compiles for the board, with no warnings.
+- When the processor was made quicker, the new one was compared with the old after every frame : registers, tasks, memory, the picture and the time. Eleven runs of 3000 to 4000 frames, on all eight packs, three with turbo, were the same throughout.
 
-It runs 26 times as fast as an Alto on a Ryzen 2700X.
+It runs 44 times as fast as an Alto on a Ryzen 2700X.
+
+## On the board
+
+The first version was started on it : it shows the Executive, and says which ROMs are missing when there are none. It ran at 0.9 of real speed. The quicker one hasn't been tried there yet.

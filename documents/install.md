@@ -2,7 +2,7 @@
 
 The emulator runs on the Olimex ESP32-P4-PC board, or on a Windows or Linux PC. You also need the Alto's microcode and a disk, which aren't part of it, as they are Xerox's. They can be had for non-commercial use.
 
-**There is no download yet**, as it isn't released. `usage.md` says how to build it. The rest of this is for when there is.
+The downloads are on this project's page on GitHub, under "Releases" : `alto-board.zip`, `alto-linux.tar.gz` and `alto-windows.zip`.
 
 ## Getting the microcode and the disks
 
@@ -15,7 +15,7 @@ The emulator runs on the Olimex ESP32-P4-PC board, or on a Windows or Linux PC. 
 
    On Windows it is `python getroms.py -disks card`.
 
-That makes a folder called `card`, with `roms` and `disks` in it. `roms.md` says what they are, and what their licence allows.
+That one command fetches everything. It makes a folder called `card`, with `roms` and `disks` in it, to copy to the SD card or to the emulator's folder, as below. `roms.md` says what they are, and what their licence allows.
 
 ## Installing it on the board
 

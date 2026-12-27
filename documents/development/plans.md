@@ -20,11 +20,11 @@ What there is to do, in order. Each is ticked as it is done.
 - [x] 9. The Ethernet's controller, as some programs won't run without one
 - [x] 10. Tests, and the documents
 - [x] 11. The Windows version, tried under Wine
-- [ ] 12. The board. It compiles. It hasn't been run
+- [ ] 12. The board. It starts, and shows the Executive. It was too slow, 0.9 of real speed : the processor has been made quicker, and is to be measured again
 
 ## To be tried on the board
 
-1. That it starts at all : with no ROMs, then `control.py roms`, then with no disk, then with `/alto/alto.dsk`.
+1. ~~That it starts at all, with no ROMs and with `/alto/alto.dsk`.~~ It does.
 2. **The speed.** The log says how busy core 0 is, every few seconds. Try it waiting, in Smalltalk, in Galaxian, and with the disk working. It should be under 100%, at 60 fields a second.
 3. The picture, on the monitor : 1152 x 864, steady, with no lines missing.
 4. A real mouse : its speed, and the middle button by Shift, by the wheel and by Alt. A real keyboard.

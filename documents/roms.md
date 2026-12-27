@@ -2,12 +2,14 @@
 
 **None of them is part of this**, in the program or its repository. They are Xerox's.
 
-They go in `/roms/alto` on the SD card, and the disks in `/alto`. On the PC that is `build/roms/alto`, and disks can be anywhere in the storage directory.
+One command, `getroms.py`, fetches them. Then they are copied to the SD card : the ROMs to `/roms/alto`, and the disks to `/alto`, with the one to start with called `alto.dsk`. On the PC that is `build/roms/alto`, and disks can be anywhere in the storage directory.
 
 ```
 python3 source/scripts/getroms.py -disks            to build/roms/alto and build/disks
 python3 source/scripts/getroms.py -disks card       or to another directory
 ```
+
+`getroms.py` is in each download too, beside the documents. `install.md` says what to copy where.
 
 It fetches them from ContrAlto 2's repository, https://github.com/jdersch/Contralto2, commit `9180a49d01d756aa6decae5c30a646f60b6beebc`, and checks each one's SHA-256 against those below. (The sums were worked out from what was fetched on 27th December 2026, which is what the emulator was tried with.) Without `-disks` it fetches only the ROMs. For the board, `control.py roms` sends them to the card.
 

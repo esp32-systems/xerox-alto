@@ -2,7 +2,7 @@
 
 An emulator of the Xerox Alto, for the Olimex ESP32-P4-PC board and the PC. The Alto was made at Xerox PARC in 1973 : the first computer with a screen of dots, a mouse, windows and a network for each person. It is the Alto II, and it runs the real microcode, so whatever ran on one should run here : its operating system, the Bravo editor, Smalltalk-76, Mesa, and the games.
 
-**Its microcode and disks aren't here.** They are Xerox's, and may be had for non-commercial use : [ROMs and disks](documents/roms.md) has one command that fetches them.
+**Its microcode and disks aren't here.** They are Xerox's, and may be had for non-commercial use : [ROMs and disks](documents/roms.md) has one command, `getroms.py`, that fetches them. Then copy them to the SD card, or to the PC version's folder.
 
 | | |
 | --- | --- |
