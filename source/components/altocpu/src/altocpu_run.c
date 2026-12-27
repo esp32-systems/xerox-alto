@@ -9,7 +9,8 @@
 // *******************************************************************************************
 // *******************************************************************************************
 //
-//      Each has two parts. Its front gets what is on the bus, and does the ALU's work ; there is one for each ALU function,
+//      The 80 kinds that are 19 in 20 of those run have their own code, in one piece : WHOLES. The others
+//      have two parts. The front gets what is on the bus, and does the ALU's work ; there is one for each ALU function,
 //      for the simple sources and for memory. Its function does what F1 and F2 say, and loads R. Then T and L are loaded.
 //
 //      Time is counted in microinstructions. When one has to wait for the memory, now is moved on. Everything else that
@@ -135,14 +136,14 @@ static inline bool _NovaShift(uint32_t *shifted,uint32_t l,uint32_t f1) {
 // *******************************************************************************************
 
 #define NEXT()          { if ((int32_t)(++now - alto.stop) >= 0) goto event;START(); }
-#define JUMP(to)        goto *(&&plain0 + (to))
-#define START()         { op = ops + pc;pc = op->next | modify;modify = 0;JUMP(op->front); }
+#define JUMP(to)        goto *(to)
+#define START()         { op = ops + pc;pc = op->next | modify;modify = 0;JUMP(op->code); }
 #define LOAD() { \
         if (op->r & OP_LOADT) { t = (op->r & OP_TALU) ? alu & 0xFFFF : bus;alto.controlAddress = alu; } \
         if (op->r & OP_LOADL) { l = alu;alto.m[task] = alu; } \
     }
 #define END()           { LOAD();NEXT(); }                                          // (Copied, not shared, so that each jump can be predicted)
-#define FUNCTION()      JUMP(op->function)
+#define FUNCTION()      JUMP(functions[op->function])
 #define BUS_SOURCE()    bus = *op->source
 #define BUS_MEMORY()    { if ((int32_t)(now - alto.memoryAt) < READ_AT) now = alto.memoryAt + READ_AT; \
                           bus = alto.md & op->constant;alto.md = _Turn(alto.md); }
@@ -171,8 +172,8 @@ static inline bool _NovaShift(uint32_t *shifted,uint32_t l,uint32_t f1) {
                         memory##n: BUS_MEMORY();alu = ALU_##n;FUNCTION();
 #define EACH(x)         x(0) x(1) x(2) x(3) x(4) x(5) x(6) x(7) x(8) x(9) x(10) x(11) x(12) x(13) x(14) x(15)
 #define ALU_CASE(n)     case n: alu = ALU_##n;break;
-#define PLAIN_LABEL(n)  &&plain##n - &&plain0,
-#define MEMORY_LABEL(n) &&memory##n - &&plain0,
+#define PLAIN_LABEL(n)  &&plain##n,
+#define MEMORY_LABEL(n) &&memory##n,
 
 #define STORE() { \
         const uint32_t since = now - alto.memoryAt; \
@@ -206,44 +207,126 @@ static inline bool _NovaShift(uint32_t *shifted,uint32_t l,uint32_t f1) {
     }
 
 //
-//      A microinstruction has where its code is, from the first of it, which is quicker than looking it up in a table. Those are
-//      only right if there is one copy of this function.
+//      Those with their own code : which GET_..., the ALU function, FUNCTION_... and what is loaded, as WHOLE_KEY(). They were
+//      counted in the Executive, Bravo, Smalltalk-76, Galaxian and the diagnostics, and are in order. Everything in the macro
+//      is known when it is compiled, so what isn't wanted goes.
 //
-#define HERE(label)     &&label - &&plain0
-int16_t altoFronts[FRONTS],altoFunctions[FUNCTIONS];
+#define WHOLES(x) \
+        x(0,0,1,0) x(0,0,13,1) x(0,0,7,2) x(0,10,18,6) x(0,11,4,5) x(1,0,28,3) x(3,0,30,1) x(0,0,4,1) \
+        x(0,9,15,2) x(0,7,21,2) x(1,0,24,8) x(0,0,12,0) x(1,0,24,0) x(0,0,4,0) x(4,7,29,10) x(1,0,2,2) \
+        x(0,0,10,0) x(0,0,3,0) x(0,0,11,0) x(0,0,5,0) x(0,3,15,2) x(0,6,14,5) x(0,4,4,0) x(0,0,24,8) \
+        x(0,0,25,0) x(0,0,15,2) x(0,7,2,2) x(0,1,1,2) x(0,0,2,2) x(3,0,27,2) x(1,0,29,10) x(4,7,4,2) \
+        x(0,0,0,3) x(0,0,19,8) x(2,0,20,0) x(0,2,19,5) x(0,4,4,1) x(0,10,19,5) x(0,13,0,3) x(4,0,20,0) \
+        x(0,1,3,2) x(0,6,4,4) x(0,10,14,5) x(0,6,7,6) x(2,7,15,2) x(0,7,17,10) x(1,3,25,3) x(0,7,4,0) \
+        x(0,5,7,5) x(0,12,0,7) x(0,6,18,6) x(1,0,12,0) x(0,6,17,14) x(4,0,7,0) x(3,8,27,10) x(3,7,27,10) \
+        x(0,0,20,0) x(1,0,13,1) x(0,7,15,2) x(1,0,15,2) x(0,8,15,2) x(0,0,20,8) x(0,8,0,3) x(4,0,20,8) \
+        x(2,0,0,3) x(0,6,15,6) x(2,6,15,6) x(0,10,2,6) x(4,0,20,10) x(0,9,1,2) x(3,3,27,10) x(2,0,20,8) \
+        x(0,12,19,6) x(2,0,13,1) x(0,0,2,0) x(0,12,15,6) x(3,9,27,10) x(0,0,28,0)
 
-static void __attribute__((noinline,noclone)) KEEPINRAM(_Run)(bool isFinding) {
-    static const int32_t fronts[FRONTS] = { EACH(PLAIN_LABEL) EACH(MEMORY_LABEL) HERE(general),HERE(read),HERE(accumulator),HERE(displacement) };
-    static const int32_t functions[FUNCTIONS] = {
-        HERE(load),HERE(loadR),HERE(changeTask),HERE(changeTaskR),HERE(address),HERE(store),HERE(storeTask),HERE(isZero),HERE(special),HERE(writeControl),
-        HERE(loadAC),HERE(shift),HERE(onlyNext),HERE(loadT),HERE(loadTALU),HERE(loadL),
-        HERE(special),HERE(isZeroTask),HERE(isNegative),HERE(isNothing),HERE(isBus),HERE(isCarry),HERE(special),HERE(special),
-        HERE(f2_8),HERE(f2_9),HERE(special),HERE(f2_other),HERE(f2_12),HERE(f2_13),HERE(f2_14),HERE(f2_other)
+#define TASK_TOO(function,loads)    { if ((loads) & LOADS_TASK) CHANGE_TASK(); }
+#define R_LOADED(loads)             alto.r[((loads) & 7) ? op->r & 31 : op->r]
+#define WHOLE(get,aluf,function,loads) whole_##get##_##aluf##_##function##_##loads: { \
+        if (get == GET_PLAIN) { \
+            if (function == FUNCTION_LOAD || function == FUNCTION_TASK_LOAD || function == FUNCTION_LOAD_AC || function == FUNCTION_SHIFT) bus = 0; \
+            else BUS_SOURCE(); \
+        } \
+        if (get == GET_MD) BUS_MEMORY(); \
+        if (get == GET_GENERAL) { alto.now = now;bus = _Bus(op,task); } \
+        if (get == GET_AC) bus = _Accumulator(op,task); \
+        if (get == GET_DISP) bus = _Displacement(op); \
+        alu = ALU_##aluf; \
+        if (function == FUNCTION_LOAD || function == FUNCTION_TASK_LOAD) R_LOADED(loads) = l; \
+        if (function == FUNCTION_TASK || function == FUNCTION_TASK_LOAD) CHANGE_TASK(); \
+        if (function == FUNCTION_MAR) ADDRESS(normal); \
+        if (function == FUNCTION_STORE) STORE(); \
+        if (function == FUNCTION_ZERO && bus == 0) modify = 1; \
+        if (function == FUNCTION_LOAD_AC) { \
+            if (task != TASK_EMULATOR) goto special; \
+            LOAD_AC(); \
+        } \
+        if (function == FUNCTION_SHIFT) { \
+            if (task != TASK_EMULATOR) goto special; \
+            SHIFT(); \
+        } \
+        if (function == FUNCTION_F2 + 1 && bus == 0) modify = 1; \
+        if (function == FUNCTION_F2 + 2) modify = (l >> 15) & 1; \
+        if (function == FUNCTION_F2 + 3 && (l & 0xFFFF) == 0) modify = 1; \
+        if (function == FUNCTION_F2 + 4) modify = bus & 0x3FF; \
+        if (function == FUNCTION_F2 + 5) modify = l >> 16; \
+        if (function >= FUNCTION_F2 + 8) { \
+            if (task != TASK_EMULATOR) { alto.now = now;modify = DEVFunction2(task,function - FUNCTION_F2,bus); } \
+            else if (function == FUNCTION_F2 + 8) modify = bus & 1; \
+            else if (function == FUNCTION_F2 + 12) { alto.ir = bus;alto.skip = 0;modify = ((bus >> 12) & 8) | ((bus >> 8) & 7); } \
+            else if (function == FUNCTION_F2 + 13) modify = ALTODispatch(alto.ir); \
+            else if (function == FUNCTION_F2 + 14) modify = ALTOSource(alto.ir); \
+        } \
+        TASK_TOO(function,loads); \
+        if ((loads) & 1) { t = ((loads) & 4) ? alu & 0xFFFF : bus;alto.controlAddress = alu; } \
+        if ((loads) & 2) { l = alu;alto.m[task] = alu; } \
+        NEXT(); \
+    }
+#define WHOLE_ENTRY(get,aluf,function,loads) { WHOLE_KEY(get,aluf,function,loads),&&whole_##get##_##aluf##_##function##_##loads },
+
+#define LOAD_AC()       alto.r[(op->r & 28) | (((alto.ir >> 11) & 3) ^ 3)] = l;{ if ((op->f >> 4) == 2) CHANGE_TASK(); }
+#define SHIFT() { \
+        const uint32_t f1 = op->f >> 4; \
+        uint32_t shifted = l & 0xFFFF; \
+        if (f1 == 6) shifted = (shifted >> 8) | ((shifted << 8) & 0xFF00); \
+        if (_NovaShift(&shifted,l,f1)) alto.r[(op->r & 28) | (((alto.ir >> 11) & 3) ^ 3)] = shifted; \
+        if (f1 == 2) CHANGE_TASK(); \
+    }
+
+static inline uint32_t _Accumulator(const ALTOOP *op,uint32_t task) {               // R is chosen by the Nova's instruction
+    return alto.r[(task == TASK_EMULATOR) ? (op->r & 28) | (((alto.ir >> (((op->f & 15) == 14) ? 13 : 11)) & 3) ^ 3) : op->r & 31] & op->constant;
+}
+static inline uint32_t _Displacement(const ALTOOP *op) {
+    uint32_t bus = alto.ir & 0xFF;
+    if ((alto.ir & 0x300) && (bus & 0x80)) bus |= 0xFF00;
+    return bus & op->constant;
+}
+
+typedef struct { uint32_t key;const void *code; } WHOLECODE;
+const void *altoFronts[FRONTS];
+static const WHOLECODE *wholes = NULL;
+static int wholeCount = 0;
+
+const void *ALTOWhole(uint32_t key) {
+    for (int i = 0;i < wholeCount;i++) if (wholes[i].key == key) return wholes[i].code;
+    return NULL;
+}
+
+static void __attribute__((noinline,noclone)) KEEPINRAM(_Run)(bool isFinding) {     // (The labels are only right if there is one copy)
+    static const void *const fronts[FRONTS] = { EACH(PLAIN_LABEL) EACH(MEMORY_LABEL) &&general,&&read,&&accumulator,&&displacement };
+    static const void *const functions[FUNCTIONS] = {
+        &&load,&&loadR,&&changeTask,&&changeTaskR,&&address,&&store,&&storeTask,&&isZero,&&special,&&writeControl,
+        &&loadAC,&&shift,&&onlyNext,&&loadT,&&loadTALU,&&loadL,
+        &&special,&&isZeroTask,&&isNegative,&&isNothing,&&isBus,&&isCarry,&&special,&&special,
+        &&f2_8,&&f2_9,&&special,&&f2_other,&&f2_12,&&f2_13,&&f2_14,&&f2_other
     };
+    static const WHOLECODE all[] = { WHOLES(WHOLE_ENTRY) };
     if (isFinding) {                                                                // Only the first time
         for (int i = 0;i < FRONTS;i++) altoFronts[i] = fronts[i];
-        for (int i = 0;i < FUNCTIONS;i++) altoFunctions[i] = functions[i];
+        wholes = all;wholeCount = sizeof(all) / sizeof(all[0]);
         return;
     }
     uint32_t task = alto.task,now = alto.now,t = alto.t,l = alto.l,bus = 0,alu = 0;
-    int32_t patchedFunction = 0;
+    int patchedFunction = FUNCTION_NONE;
     uint32_t pc = alto.tasks[task].pc,modify = alto.tasks[task].modify;
     const ALTOOP *ops = alto.ops + alto.bank[task] * ALTO_BANK,*op;
     goto event;
 
+    WHOLES(WHOLE)
     EACH(FRONT)
 
 read:                                                                               // The one before was RDRAM
     if (op->bs == 5) BUS_MEMORY() else bus = _Bus(op,task);
     bus &= CONRead();
     goto calculate;
-accumulator:                                                                        // R is chosen by the Nova's instruction
-    bus = alto.r[(task == TASK_EMULATOR) ? (op->r & 28) | (((alto.ir >> (((op->f & 15) == 14) ? 13 : 11)) & 3) ^ 3) : op->r & 31] & op->constant;
+accumulator:
+    bus = _Accumulator(op,task);
     goto calculate;
 displacement:
-    bus = alto.ir & 0xFF;
-    if ((alto.ir & 0x300) && (bus & 0x80)) bus |= 0xFF00;
-    bus &= op->constant;
+    bus = _Displacement(op);
     goto calculate;
 general:
     alto.now = now;
@@ -254,7 +337,7 @@ calculate:
 
 writeControl:                                                                       // The one before was WRTRAM
     CONWrite(alto.m[0],alu);
-    JUMP(patchedFunction);
+    JUMP(functions[patchedFunction]);
 loadR:
     alto.r[op->r & 31] = l;
     END();
@@ -311,17 +394,12 @@ f2_other:
     END();
 loadAC:
     if (task != TASK_EMULATOR) goto special;
-    alto.r[(op->r & 28) | (((alto.ir >> 11) & 3) ^ 3)] = l;
-    { if ((op->f >> 4) == 2) CHANGE_TASK();END(); }
+    LOAD_AC();
+    END();
 shift:
     if (task != TASK_EMULATOR) goto special;
-    {
-        const uint32_t f1 = op->f >> 4;
-        uint32_t shifted = l & 0xFFFF;
-        if (f1 == 6) shifted = (shifted >> 8) | ((shifted << 8) & 0xFF00);
-        if (_NovaShift(&shifted,l,f1)) alto.r[(op->r & 28) | (((alto.ir >> 11) & 3) ^ 3)] = shifted;
-    }
-    { if ((op->f >> 4) == 2) CHANGE_TASK();END(); }
+    SHIFT();
+    END();
 special: {
         const uint32_t f1 = op->f >> 4,f2 = op->f & 15;
         uint32_t shifted = l & 0xFFFF;
@@ -423,11 +501,11 @@ event:
         alto.following = alto.waiting & (PENDING_MODE | PENDING_RESET);
         alto.patched = *was;
         if (was->source == &was->constant) alto.patched.source = &alto.patched.constant;
-        if (alto.waiting & PENDING_READ) alto.patched.front = altoFronts[FRONT_READ];
-        if (alto.waiting & PENDING_WRITE) { patchedFunction = was->function;alto.patched.function = altoFunctions[FUNCTION_WRITE]; }
+        if (alto.waiting & PENDING_WRITE) { patchedFunction = was->function;alto.patched.function = FUNCTION_WRITE;alto.patched.code = ALTOFront(was); }
+        if (alto.waiting & PENDING_READ) alto.patched.code = altoFronts[FRONT_READ];
         alto.waiting = 0;alto.stop = now;
         op = &alto.patched;pc = op->next | modify;modify = 0;
-        JUMP(op->front);
+        JUMP(op->code);
     }
     START();
 }

@@ -110,13 +110,19 @@ void ALTODecode(uint32_t address) {
     op->next = w & 0x3FF;
     op->bs = bs;op->aluf = aluf;op->f = (f1 << 4) | f2;
     op->r = r | ((w & 0x800) ? OP_LOADT : 0) | ((w & 0x400) ? OP_LOADL : 0) | (isFromALU[aluf] ? OP_TALU : 0);
-    op->front = altoFronts[_Front(bs,aluf,f1,f2)];
     int function = _Function(bs,f1,f2);
     if (function == FUNCTION_NONE && (op->r & (OP_LOADT | OP_LOADL)) != (OP_LOADT | OP_LOADL)) { // What it loads is known now
         function = (op->r & OP_LOADL) ? FUNCTION_ONLY_L : !(op->r & OP_LOADT) ? FUNCTION_ONLY_NEXT : (op->r & OP_TALU) ? FUNCTION_ONLY_TALU : FUNCTION_ONLY_T;
     }
-    op->function = altoFunctions[function];
+    op->function = function;
+    op->code = NULL;
+    const uint32_t front = _Front(bs,aluf,f1,f2);
+    const int get = (front < FRONT_MD) ? GET_PLAIN : (front < FRONT_GENERAL) ? GET_MD : (front == FRONT_AC) ? GET_AC : (front == FRONT_DISP) ? GET_DISP : GET_GENERAL;
+    op->code = ALTOWhole(WHOLE_KEY(get,aluf,function,(op->r >> 5) | ((function >= FUNCTION_F2 && f1 == 2) ? LOADS_TASK : 0)));
+    if (op->code == NULL) op->code = altoFronts[front];
 }
+
+const void *ALTOFront(const ALTOOP *op) { return altoFronts[_Front(op->bs,op->aluf,op->f >> 4,op->f & 15)]; }
 
 /**
  * @brief      The ROMs, as they were read from the chips.

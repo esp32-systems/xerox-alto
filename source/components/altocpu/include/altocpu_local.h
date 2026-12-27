@@ -22,8 +22,17 @@ enum { FUNCTION_NONE,FUNCTION_LOAD,FUNCTION_TASK,FUNCTION_TASK_LOAD,FUNCTION_MAR
        FUNCTION_F2,FUNCTIONS = FUNCTION_F2 + 16 };
                                                                                     // WRITE is after WRTRAM. The last 16 are only an F2, and perhaps TASK
 
-extern int16_t altoFronts[FRONTS],altoFunctions[FUNCTIONS];                          // Where the code for each is
+//
+//      The microinstructions that are run most have their own code, all in one piece.
+//
+enum { GET_PLAIN,GET_MD,GET_GENERAL,GET_AC,GET_DISP };                              // Which front it is, without the ALU
+#define WHOLE_KEY(get,aluf,function,loads)  (((get) << 13) | ((aluf) << 9) | ((function) << 4) | (loads))
+#define LOADS_TASK      (8)                                                         // With OP_LOADT and so on, shifted down : F1 is TASK, if the function is only an F2
+
+extern const void *altoFronts[FRONTS];                                              // Where the code for each front is
+const void *ALTOWhole(uint32_t key);                                                // The code for one that has its own, or NULL
 void ALTOFindCode(void);                                                            // They are known after this
+const void *ALTOFront(const ALTOOP *op);                                            // The front of one, whether or not it has its own
 
 #define PENDING_READ    (1)                                                         // RDRAM, WRTRAM, SWMODE and a reset are done by the next microinstruction
 #define PENDING_WRITE   (2)

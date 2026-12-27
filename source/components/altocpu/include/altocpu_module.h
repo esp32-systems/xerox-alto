@@ -37,11 +37,11 @@ typedef struct {
     const uint16_t *source;                                                         // What goes on the bus, if it is that simple
     uint16_t next;                                                                  // The next one's address, before what is ORed in
     uint16_t constant;                                                              // From the constant ROM, or $FFFF : ANDed with the bus
-    int16_t front;                                                                  // The code that gets the bus, and does the ALU's part,
-    int16_t function;                                                               // and what does its special functions, and loads R : how far from the first
+    const void *code;                                                               // Where to go to do it
+    uint8_t function;                                                               // FUNCTION_... : what comes after the ALU, if that is by itself
     uint8_t f;                                                                      // F1 in the high half, F2 in the low
     uint8_t r;                                                                      // R in bits 0-4, and OP_...
-    uint8_t bs,aluf;                                                                // As they are in the microinstruction
+    uint8_t bs : 4,aluf : 4;                                                        // As they are in the microinstruction
 } ALTOOP;
 
 #define OP_LOADT        (0x20)
