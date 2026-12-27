@@ -86,6 +86,7 @@ typedef struct {
     uint16_t resetMode;                                                             // RMR
     uint16_t sBank;                                                                 // Which S registers
     uint16_t s[8][32];
+    uint16_t *sNow;                                                                 // Those of sBank
     ALTOOP *ops;                                                                    // ALTO_BANKS banks
     uint32_t *words;                                                                // And as they were
     uint16_t constants[256];
@@ -126,10 +127,12 @@ extern uint32_t evtNext;                                                        
 void DEVStart(uint32_t bus);                                                        // STARTF
 uint16_t DEVHostAddress(void);                                                      // RSNF
 uint16_t INTMouseBits(void);                                                        // <-MOUSE : 4 bits, and the rest are 1s
+#define DEV_STARTS      ((1u << TASK_SECTOR) | (1u << TASK_CURSOR) | (1u << TASK_HORIZONTAL) | (1u << TASK_VERTICAL)) // The tasks that this does something for
 void DEVTaskStarts(uint32_t task);                                                  // It has just been given the processor
 void DEVBlock(uint32_t task);                                                       // Its F1 was BLOCK
 void DEVSoftReset(void);
 uint32_t DEVBus(uint32_t task,uint32_t bs,uint32_t f1);                             // Bus source 3 or 4 of a task other than 0
 uint32_t DEVBusLate(uint32_t task,uint32_t f1);                                     // An F1 that puts something on the bus : ANDed
 void DEVFunction1(uint32_t task,uint32_t f1,uint32_t bus);                          // F1 8-15 of a task other than 0
+void DEVWord(uint32_t bus);                                                          // The same for the word task's F2 8, the commonest by far
 uint32_t DEVFunction2(uint32_t task,uint32_t f2,uint32_t bus);                      // F2 8-15 : what it ORs into NEXT

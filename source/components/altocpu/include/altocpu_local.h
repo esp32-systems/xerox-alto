@@ -19,13 +19,14 @@ enum { FRONT_PLAIN,FRONT_MD = 16,FRONT_GENERAL = 32,FRONT_READ,FRONT_AC,FRONT_DI
                                                                                     // The first two are 16 each, by ALUF. FRONT_READ is after RDRAM
 enum { FUNCTION_NONE,FUNCTION_LOAD,FUNCTION_TASK,FUNCTION_TASK_LOAD,FUNCTION_MAR,FUNCTION_STORE,FUNCTION_STORE_TASK,FUNCTION_ZERO,FUNCTION_GENERAL,
        FUNCTION_WRITE,FUNCTION_LOAD_AC,FUNCTION_SHIFT,FUNCTION_ONLY_NEXT,FUNCTION_ONLY_T,FUNCTION_ONLY_TALU,FUNCTION_ONLY_L,
-       FUNCTION_F2,FUNCTIONS = FUNCTION_F2 + 16 };
-                                                                                    // WRITE is after WRTRAM. The last 16 are only an F2, and perhaps TASK
+       FUNCTION_F2,FUNCTION_BLOCK = FUNCTION_F2 + 6,FUNCTION_SWAP,FUNCTIONS = FUNCTION_F2 + 16 };
+                                                                                    // WRITE is after WRTRAM. The last 16 are only an F2, and perhaps TASK,
+                                                                                    // but F2 6 and 7 are never there : those are F1's BLOCK, and load R from L with its bytes swapped
 
 //
 //      The microinstructions that are run most have their own code, all in one piece.
 //
-enum { GET_PLAIN,GET_MD,GET_GENERAL,GET_AC,GET_DISP,GET_CONSTANT };                 // Which front it is, without the ALU
+enum { GET_PLAIN,GET_MD,GET_GENERAL,GET_AC,GET_DISP,GET_CONSTANT,GET_S,GET_STORE_S }; // Which front it is, without the ALU
 #define WHOLE_KEY(get,aluf,function,loads)  (((get) << 13) | ((aluf) << 9) | ((function) << 4) | (loads))
 #define LOADS_TASK      (8)                                                         // With OP_LOADT and so on, shifted down : F1 is TASK, if the function is only an F2
 

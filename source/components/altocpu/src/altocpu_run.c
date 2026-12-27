@@ -70,9 +70,9 @@ static uint32_t KEEPINRAM(_Bus)(const ALTOOP *op,uint32_t task) {
     switch (op->bs) {
         case 0: bus = alto.r[_Register(op,task)];break;
         case 1: bus = 0;break;
-        case 3: if (task == TASK_EMULATOR) bus = (op->r & 31) ? alto.s[alto.sBank][op->r & 31] : ALTOGetM(); else bus = DEVBus(task,3,f1);
+        case 3: if (task == TASK_EMULATOR) bus = (op->r & 31) ? alto.sNow[op->r & 31] : ALTOGetM(); else bus = DEVBus(task,3,f1);
                 break;
-        case 4: if (task == TASK_EMULATOR) alto.s[alto.sBank][op->r & 31] = ALTOGetM(); else bus = DEVBus(task,4,f1);
+        case 4: if (task == TASK_EMULATOR) alto.sNow[op->r & 31] = ALTOGetM(); else bus = DEVBus(task,4,f1);
                 break;
         case 6: bus = INTMouseBits();break;
         case 7: bus = alto.ir & 0xFF;
@@ -103,7 +103,7 @@ void ALTOReset(void) {
     alto.now = alto.stop = alto.until = 0;
     alto.memoryAt = alto.now - FREE_AT;alto.mar = 0;alto.md[0] = alto.md[1] = 0;alto.mdAt = alto.md;
     alto.fresh = NULL;alto.waiting = alto.following = 0;alto.isSwitching = false;
-    alto.controlAddress = 0;alto.sBank = 0;
+    alto.controlAddress = 0;alto.sBank = 0;alto.sNow = alto.s[0];
     alto.resetMode = 0xFFFF;
     for (int i = ALTO_BANK * BANK_RAM0;i < ALTO_BANK * ALTO_BANKS;i++) { alto.words[i] = 0;ALTODecode(i); }
     alto.task = TASK_EMULATOR;
@@ -229,31 +229,41 @@ typedef uint32_t __attribute__((may_alias)) PAIR;
 //      is known when it is compiled, so what isn't wanted goes.
 //
 #define WHOLES(x) \
-        x(0,0,1,0) x(0,0,7,2) x(0,11,4,5) x(5,10,18,6) x(1,0,28,3) x(3,0,30,1) x(0,0,4,1) x(0,9,15,2) \
-        x(1,0,24,8) x(5,7,21,2) x(0,0,13,1) x(0,0,12,0) x(1,0,24,0) x(0,0,4,0) x(4,7,29,10) x(5,0,13,1) \
-        x(1,0,2,2) x(0,0,10,0) x(0,0,3,0) x(0,0,11,0) x(0,0,5,0) x(0,6,14,5) x(5,3,15,2) x(0,4,4,0) \
-        x(0,0,24,8) x(0,0,25,0) x(0,0,15,2) x(0,1,1,2) x(3,0,27,2) x(1,0,29,10) x(4,7,4,2) x(0,0,19,8) \
-        x(0,0,2,2) x(2,0,20,0) x(5,0,0,3) x(0,4,4,1) x(0,13,0,3) x(5,2,19,5) x(5,10,19,5) x(5,7,2,2) \
-        x(4,0,20,0) x(0,1,3,2) x(0,6,4,4) x(0,6,7,6) x(2,7,15,2) x(5,10,14,5) x(0,7,17,10) x(1,3,25,3) \
-        x(0,7,4,0) x(0,5,7,5) x(5,12,0,7) x(0,6,18,6) x(0,7,2,2) x(1,0,12,0) x(0,6,17,14) x(4,0,7,0) \
-        x(3,8,27,10) x(3,7,27,10) x(0,0,20,0) x(1,0,13,1) x(1,0,15,2) x(0,0,20,8) x(0,8,0,3) x(4,0,20,8) \
-        x(0,6,15,6) x(2,0,0,3) x(0,8,15,2) x(2,6,15,6) x(5,10,2,6) x(5,7,15,2) x(4,0,20,10) x(2,0,20,8) \
-        x(2,0,13,1) x(3,3,27,10) x(0,9,1,2) x(0,12,19,6) x(0,0,2,0) x(3,9,27,10) x(5,12,15,6) x(5,0,28,0) \
-        x(0,3,15,2) x(1,8,0,3) x(0,6,0,7) x(0,0,2,3) x(5,0,15,2) x(4,7,4,0) x(0,0,1,1) x(0,7,15,2) \
-        x(0,0,0,3) x(0,0,21,0) x(0,0,18,1) x(2,0,5,0) x(0,5,4,6) x(5,0,2,2) x(2,0,4,0) x(0,5,4,4) \
-        x(0,0,17,10) x(0,0,19,1) x(0,6,7,7) x(0,9,4,0) x(2,5,4,4) x(0,12,14,5) x(2,0,15,2)
+        x(0,0,1,0) x(0,0,7,2) x(0,0,4,1) x(0,9,15,2) x(1,0,24,8) x(5,7,21,2) x(0,11,4,5) x(5,10,18,6) \
+        x(1,0,28,3) x(3,0,30,1) x(1,0,24,0) x(0,0,12,0) x(0,0,4,0) x(0,0,13,1) x(4,7,29,10) x(5,0,13,1) \
+        x(1,0,2,2) x(0,0,10,0) x(0,0,3,0) x(0,6,14,5) x(0,0,11,0) x(0,0,5,0) x(5,3,15,2) x(0,4,4,0) \
+        x(0,0,24,8) x(0,0,25,0) x(1,0,29,10) x(4,7,4,2) x(3,0,27,2) x(0,0,19,8) x(0,0,2,2) x(0,1,1,2) \
+        x(5,0,0,3) x(0,0,15,2) x(2,0,20,0) x(0,4,4,1) x(0,13,0,3) x(5,2,19,5) x(5,10,19,5) x(0,0,23,0) \
+        x(0,0,22,2) x(0,6,4,4) x(0,6,7,6) x(5,10,14,5) x(0,7,17,10) x(1,3,25,3) x(0,7,2,2) x(5,12,0,7) \
+        x(1,0,12,0) x(7,0,12,0) x(0,6,17,14) x(4,0,20,0) x(0,7,4,0) x(0,5,7,5) x(0,6,18,6) x(3,8,27,10) \
+        x(5,7,2,2) x(0,1,3,2) x(3,7,27,10) x(5,12,15,6) x(1,0,13,1) x(0,0,2,0) x(1,0,15,2) x(6,0,13,1) \
+        x(0,0,20,0) x(0,0,22,0) x(0,0,1,1) x(5,10,2,6) x(3,3,27,10) x(0,0,2,3) x(5,0,2,2) x(6,7,15,2) \
+        x(0,7,15,2) x(6,0,4,0) x(0,8,15,2) x(6,0,15,2) x(3,9,27,10) x(6,0,5,0) x(6,7,4,2) x(0,0,20,8) \
+        x(6,0,0,3) x(0,0,0,3) x(5,7,19,2) x(0,5,4,4) x(6,8,15,2) x(0,0,21,0) x(5,8,15,2) x(7,1,15,2) \
+        x(5,0,4,0) x(5,0,28,0) x(0,12,2,7) x(0,12,14,5) x(4,0,20,8) x(6,0,20,8) x(0,0,17,8) x(0,6,7,7) \
+        x(0,9,4,0) x(5,7,18,2) x(5,9,18,2) x(0,0,17,10) x(1,2,14,5) x(5,0,15,2) x(0,0,24,0) x(0,0,19,1) \
+        x(0,4,2,2) x(6,0,24,2) x(6,12,15,6) x(0,0,7,1) x(0,13,15,2) x(4,0,13,1) x(0,0,18,1) x(1,7,15,2) \
+        x(0,0,3,2)
 
 #define TASK_TOO(function,loads)    { if ((loads) & LOADS_TASK) CHANGE_TASK(); }
 #define ALU_IS_16(n)    ((n) <= 4 || (n) == 12)                                     // No more than 16 bits, with no carry
 #define WHOLE(get,aluf,function,loads) whole_##get##_##aluf##_##function##_##loads: { \
         uint32_t bus = 0,alu;                                                       /* (Its own : the others are kept for the second part) */ \
         if (get == GET_PLAIN) { \
-            if (function == FUNCTION_LOAD || function == FUNCTION_TASK_LOAD || function == FUNCTION_LOAD_AC || function == FUNCTION_SHIFT) bus = 0; \
+            if (function == FUNCTION_LOAD || function == FUNCTION_TASK_LOAD || function == FUNCTION_LOAD_AC || function == FUNCTION_SHIFT || function == FUNCTION_SWAP) bus = 0; \
             else BUS_SOURCE(); \
         } \
         if (get == GET_CONSTANT) bus = op->constant; \
         if (get == GET_MD) BUS_MEMORY(); \
         if (get == GET_GENERAL) { alto.now = now;bus = _Bus(op,task); } \
+        if (get == GET_S) { \
+            if (task != TASK_EMULATOR) { alto.now = now;bus = DEVBus(task,3,op->f >> 4); } \
+            else { const uint32_t which = op->r & 31;bus = which ? alto.sNow[which] : (uint16_t)self->m; } \
+        } \
+        if (get == GET_STORE_S) { \
+            if (task != TASK_EMULATOR) { alto.now = now;bus = DEVBus(task,4,op->f >> 4); } \
+            else { alto.sNow[op->r & 31] = self->m;bus = 0xFFFF; } \
+        } \
         if (get == GET_AC) bus = _Accumulator(op,task); \
         if (get == GET_DISP) bus = _Displacement(op); \
         alu = ALU_##aluf; \
@@ -275,8 +285,11 @@ typedef uint32_t __attribute__((may_alias)) PAIR;
         if (function == FUNCTION_F2 + 3 && (l & 0xFFFF) == 0) MODIFY(1); \
         if (function == FUNCTION_F2 + 4) MODIFY(bus & 0x3FF); \
         if (function == FUNCTION_F2 + 5) MODIFY(l >> 16); \
+        if (function == FUNCTION_BLOCK && task != TASK_EMULATOR) { alto.now = now;alto.wake &= ~(1u << task);DEVBlock(task); } \
+        if (function == FUNCTION_SWAP) *(uint16_t *)op->source = ((l >> 8) & 0xFF) | (l << 8); \
         if (function >= FUNCTION_F2 + 8) { \
-            if (task != TASK_EMULATOR) { alto.now = now;MODIFY(DEVFunction2(task,function - FUNCTION_F2,bus)); } \
+            if (function == FUNCTION_F2 + 8 && task == TASK_WORD) { alto.now = now;DEVWord(bus); } \
+            else if (task != TASK_EMULATOR) { alto.now = now;MODIFY(DEVFunction2(task,function - FUNCTION_F2,bus)); } \
             else if (function == FUNCTION_F2 + 8) MODIFY(bus & 1); \
             else if (function == FUNCTION_F2 + 12) { alto.ir = bus;alto.skip = 0;MODIFY(((bus >> 12) & 8) | ((bus >> 8) & 7)); } \
             else if (function == FUNCTION_F2 + 13) MODIFY(ALTODispatch(alto.ir)); \
@@ -448,7 +461,7 @@ special: {
                     case 9:     alto.waiting |= PENDING_WRITE;alto.stop = now;break;
                     case 10:    alto.waiting |= PENDING_READ;alto.stop = now;break;
                     case 11:    alto.resetMode = bus;break;
-                    case 13:    alto.sBank = (alto.control == CONTROL_3K) ? (bus >> 1) & 7 : 0;break;
+                    case 13:    alto.sBank = (alto.control == CONTROL_3K) ? (bus >> 1) & 7 : 0;alto.sNow = alto.s[alto.sBank];break;
                     case 15:    if (bus & 0x8000) { alto.waiting |= PENDING_RESET;alto.stop = now; }
                                 else { alto.now = now;DEVStart(bus); }
                                 break;
@@ -495,6 +508,26 @@ loadL:
     NEXT();
 
 event:
+    if ((alto.following | alto.waiting | alto.isChecking) == 0) {                   // Nearly always it is only a change of task, or an event
+        if (alto.isSwitching && (int32_t)(now - alto.switchAt) >= 0) {
+            alto.isSwitching = false;
+            self->pc = pc / sizeof(ALTOOP);self->modify = modify / sizeof(ALTOOP);
+            alto.task = task = alto.switchTo;
+            self = &alto.tasks[task];
+            pc = self->pc * sizeof(ALTOOP);MODIFY(self->modify);
+            ops = alto.ops + alto.bank[task] * ALTO_BANK;
+            alto.fresh = OP_AT(pc);
+            if ((DEV_STARTS >> task) & 1) DEVTaskStarts(task);
+        }
+        if ((int32_t)(now - evtNext) >= 0) { alto.now = now;EVTRun(now); }
+        if ((int32_t)(now - alto.until) < 0) {
+            uint32_t stop = evtNext;
+            if ((int32_t)(stop - alto.until) > 0) stop = alto.until;
+            if (alto.isSwitching && (int32_t)(stop - alto.switchAt) > 0) stop = alto.switchAt;
+            alto.stop = stop;
+            START();
+        }
+    }
     if (alto.following != 0) {                                                      // Left by the one before the last
         if (alto.following & PENDING_MODE) { alto.bank[task] = CONSwitch(alto.bank[task],pc / sizeof(ALTOOP));ops = alto.ops + alto.bank[task] * ALTO_BANK; }
         if (alto.following & PENDING_RESET) {

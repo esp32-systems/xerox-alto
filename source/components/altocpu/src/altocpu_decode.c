@@ -82,12 +82,12 @@ static uint8_t _Function(uint32_t bs,uint32_t f1,uint32_t f2) {
     const bool isLoad = bs == 1;
     if (f1 == 7) f1 = 0;                                                            // (It has got its constant by now)
     if (f2 == 7) f2 = 0;
-    if (bs == 4) return FUNCTION_GENERAL;
     if (f1 == 0 && f2 == 0) return isLoad ? FUNCTION_LOAD : FUNCTION_NONE;
     if (f1 == 2 && f2 == 0) return isLoad ? FUNCTION_TASK_LOAD : FUNCTION_TASK;
     if (isLoad && f2 == 11 && (f1 == 0 || f1 == 2)) return FUNCTION_LOAD_AC;
     if (isLoad && f2 == 10 && f1 < 7) return FUNCTION_SHIFT;
-    if (isLoad) return FUNCTION_GENERAL;
+    if (isLoad) return (f1 == 6 && f2 == 0) ? FUNCTION_SWAP : FUNCTION_GENERAL;
+    if (f1 == 3 && f2 == 0) return FUNCTION_BLOCK;
     if (f1 == 1 && f2 == 0) return FUNCTION_MAR;
     if (f1 == 0 && f2 == 6) return FUNCTION_STORE;
     if (f1 == 2 && f2 == 6) return FUNCTION_STORE_TASK;
@@ -117,7 +117,7 @@ void ALTODecode(uint32_t address) {
     op->function = function;
     op->code = NULL;
     const uint32_t front = _Front(bs,aluf,f1,f2);
-    const int get = (bs == BS_CONSTANT && front < FRONT_MD) ? GET_CONSTANT : (front < FRONT_MD || bs == 1) ? GET_PLAIN : (front < FRONT_GENERAL) ? GET_MD :
+    const int get = ((bs == 3 || bs == 4) && f1 < 11) ? (bs == 3 ? GET_S : GET_STORE_S) : (bs == BS_CONSTANT && front < FRONT_MD) ? GET_CONSTANT : (front < FRONT_MD || bs == 1) ? GET_PLAIN : (front < FRONT_GENERAL) ? GET_MD :
                     (front == FRONT_AC) ? GET_AC : (front == FRONT_DISP) ? GET_DISP : GET_GENERAL;
     op->code = ALTOWhole(WHOLE_KEY(get,aluf,function,(op->r >> 5) | ((function >= FUNCTION_F2 && f1 == 2) ? LOADS_TASK : 0)));
     if (op->code == NULL) op->code = altoFronts[front];

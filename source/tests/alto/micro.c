@@ -34,6 +34,7 @@ void DEVSoftReset(void) { }
 uint32_t DEVBus(uint32_t task,uint32_t bs,uint32_t f1) { return 0xFFFF; }
 uint32_t DEVBusLate(uint32_t task,uint32_t f1) { return 0xFFFF; }
 void DEVFunction1(uint32_t task,uint32_t f1,uint32_t bus) { }
+void DEVWord(uint32_t bus) { }
 uint32_t DEVFunction2(uint32_t task,uint32_t f2,uint32_t bus) { return 0; }
 uint16_t INTMouseBits(void) { return 0xFFF5; }
 

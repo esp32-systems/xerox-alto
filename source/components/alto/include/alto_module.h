@@ -70,6 +70,7 @@ void MEMPoke(uint32_t address,uint16_t d);
 enum { EVENT_LINE,EVENT_FIFO,EVENT_SECTOR,EVENT_LATE,EVENT_WORD,EVENT_SEEK,EVENT_ETHERNET,EVENTS };
 void EVTReset(void);
 void EVTSet(int which,uint32_t at);
+void EVTSetRoom(uint32_t at);                                                       // The same for EVENT_FIFO
 void EVTCancel(int which);
 
 // alto_display.c
@@ -87,7 +88,6 @@ void DISSetClocks(int n);                                                       
 void DISLine(uint32_t at);                                                          // EVENT_LINE, and EVENT_FIFO
 void DISRoom(uint32_t at);
 void DISBlock(uint32_t task);                                                       // The word or the horizontal task has nothing more to do
-void DISPutWord(uint32_t d);                                                        // DDR<-
 void DISSetMode(uint32_t d);
 bool DISIsEven(void);
 void DISSetCursorX(uint32_t d);
