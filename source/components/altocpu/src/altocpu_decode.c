@@ -24,7 +24,7 @@
 #define UPSIDE_DOWN     (0x00088400)                                                // The top bits of F1 and F2, and load L, are kept the other way up
 
 ALTOCPU alto;
-static const uint16_t nothing = 0xFFFF,zero = 0;
+static const uint16_t nothing = 0xFFFF;
 uint8_t altoDispatches[1024],altoSources[1024];                                      // By IR 0-9 : what IDISP and ACSOURCE OR into NEXT
 
 /**
@@ -72,7 +72,7 @@ bool ALTOInitialise(void) {
 }
 
 static uint8_t _Front(uint32_t bs,uint32_t aluf,uint32_t f1,uint32_t f2) {
-    if (f1 == 11 || f1 == 12 || f1 == 14 || bs == 3 || bs == 4 || bs == 6) return FRONT_GENERAL;
+    if (f1 == 11 || f1 == 12 || f1 == 14 || bs == 1 || bs == 3 || bs == 4 || bs == 6) return FRONT_GENERAL;
     if (bs == 7) return FRONT_DISP;
     if (bs == 0 && (f2 == 10 || f2 == 11 || f2 == 14)) return FRONT_AC;             // The emulator's DNS, ACDEST and ACSOURCE change R
     return (bs == 5 ? FRONT_MD : FRONT_PLAIN) + aluf;
@@ -106,8 +106,8 @@ void ALTODecode(uint32_t address) {
     const bool isConstant = f1 == 7 || f2 == 7;
     op->constant = (isConstant || bs > 4) ? constant : 0xFFFF;
     if (isConstant) bs = BS_CONSTANT;
-    op->source = isConstant ? &op->constant : (bs == 0) ? &alto.r[r] : (bs == 1) ? &zero : &nothing;
-    op->next = w & 0x3FF;
+    op->source = isConstant ? &op->constant : (bs == 0) ? &alto.r[r] : (bs == 1) ? &alto.r[r] : &nothing;           // (With load R it is where that goes)
+    op->next = (w & 0x3FF) * sizeof(ALTOOP);
     op->bs = bs;op->aluf = aluf;op->f = (f1 << 4) | f2;
     op->r = r | ((w & 0x800) ? OP_LOADT : 0) | ((w & 0x400) ? OP_LOADL : 0) | (isFromALU[aluf] ? OP_TALU : 0);
     int function = _Function(bs,f1,f2);
@@ -117,7 +117,8 @@ void ALTODecode(uint32_t address) {
     op->function = function;
     op->code = NULL;
     const uint32_t front = _Front(bs,aluf,f1,f2);
-    const int get = (front < FRONT_MD) ? GET_PLAIN : (front < FRONT_GENERAL) ? GET_MD : (front == FRONT_AC) ? GET_AC : (front == FRONT_DISP) ? GET_DISP : GET_GENERAL;
+    const int get = (bs == BS_CONSTANT && front < FRONT_MD) ? GET_CONSTANT : (front < FRONT_MD || bs == 1) ? GET_PLAIN : (front < FRONT_GENERAL) ? GET_MD :
+                    (front == FRONT_AC) ? GET_AC : (front == FRONT_DISP) ? GET_DISP : GET_GENERAL;
     op->code = ALTOWhole(WHOLE_KEY(get,aluf,function,(op->r >> 5) | ((function >= FUNCTION_F2 && f1 == 2) ? LOADS_TASK : 0)));
     if (op->code == NULL) op->code = altoFronts[front];
 }

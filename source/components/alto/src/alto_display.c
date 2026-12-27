@@ -29,18 +29,21 @@
 uint16_t *disPicture = NULL;
 uint8_t disChanged[DIS_HEIGHT];
 static uint8_t shownBy[LINE_CLOCKS],lineOf[DIS_WORDS + 1];                          // How many words have gone by a cycle, and when each goes
+static uint32_t roomAt[DIS_WORDS + 1];                                              // The same with turbo's clocks, and when to look for it
 static uint16_t doubled[256];                                                       // Each bit twice
 
 static uint32_t lineClocks = LINE_CLOCKS,scale = 1 << 16;                           // With turbo there are more, and the scale is what each is worth
 static uint32_t lineAt = 0;                                                         // When this one started
 static int line = 0,blankLines = 0;
-static uint16_t words[DIS_WORDS];                                                   // It, so far
+static _Alignas(4) uint16_t words[DIS_WORDS];                                                 // It, so far
 static int place = 0;                                                               // Where the next word goes
 static bool isEven = false,isWordBlocked = true,isLineBlocked = true;
 static bool isHalf = false,isInverse = false,isNextHalf = false,isNextInverse = false;
 typedef struct { uint16_t x,bits; } CURSOR;
 static CURSOR cursor,nextCursor;                                                    // The next is for the next line, if it came too late for this one
 static uint32_t fields = 0,late = 0;
+typedef uint32_t __attribute__((may_alias)) PAIR;
+_Static_assert((DIS_WORDS & 1) == 0,"A line is a number of pairs");
 
 bool DISInitialise(void) {
     for (int i = 0;i < LINE_CLOCKS;i++) {
@@ -48,6 +51,7 @@ bool DISInitialise(void) {
         shownBy[i] = (n > DIS_WORDS) ? DIS_WORDS : n;
     }
     for (int i = LINE_CLOCKS - 1;i >= 0;i--) lineOf[shownBy[i]] = i;
+    DISSetClocks(lineClocks);
     for (int i = 0;i < 256;i++) for (int b = 0;b < 8;b++) if ((i >> b) & 1) doubled[i] |= 3 << (b * 2);
     disPicture = MEMAllocate(DIS_HEIGHT * DIS_WORDS * 2,true);
     return disPicture != NULL;
@@ -73,35 +77,35 @@ static inline int _Shown(void) {                                                
 /**
  * @brief      Should the word task be running ?
  */
-static void KEEPINRAM(_CheckRoom)(void) {
+static inline void _CheckRoom(int shown) {                                          // How many of this line's have been
     const uint32_t bit = 1u << TASK_WORD;
     if (isWordBlocked || isLineBlocked) { alto.wake &= ~bit;return; }
-    const int shown = _Shown(),room = place - BUFFER_FULL + 1;                      // Enough when this many are shown
+    const int room = place - BUFFER_FULL + 1;                                       // Enough when this many are shown
     if (shown >= room) { alto.wake |= bit;return; }
     alto.wake &= ~bit;
     const int slot = isHalf ? room * 2 - 1 : room;
-    if (slot <= DIS_WORDS) EVTSet(EVENT_FIFO,lineAt + (lineOf[slot] * lineClocks + LINE_CLOCKS - 1) / LINE_CLOCKS + 1);
+    if (slot <= DIS_WORDS) EVTSet(EVENT_FIFO,lineAt + roomAt[slot]);
 }
 
-void KEEPINRAM(DISRoom)(uint32_t at) { _CheckRoom(); }
+void KEEPINRAM(DISRoom)(uint32_t at) { _CheckRoom(_Shown()); }
 
 /**
  * @brief      The line is over : put it in the picture, if it isn't what was there.
  */
 static void KEEPINRAM(_Finish)(void) {
     if (isHalf) for (int i = DIS_WORDS / 2 - 1;i >= 0;i--) { const uint16_t d = words[i];words[i * 2] = doubled[d >> 8];words[i * 2 + 1] = doubled[d & 0xFF]; }
-    const uint16_t flip = isInverse ? 0xFFFF : 0;
+    const uint32_t flip = isInverse ? 0xFFFFFFFF : 0;
     if (cursor.bits != 0 && cursor.x < DIS_WIDTH) {
         const int n = cursor.x >> 4,shift = cursor.x & 15;
         words[n] ^= cursor.bits >> shift;
         if (shift != 0 && n + 1 < DIS_WORDS) words[n + 1] ^= cursor.bits << (16 - shift);
     }
-    uint16_t *to = disPicture + line * DIS_WORDS;
+    PAIR *to = (PAIR *)(disPicture + line * DIS_WORDS),*from = (PAIR *)words;       // (Two words at a time)
     uint32_t changed = 0;
-    for (int i = 0;i < DIS_WORDS;i++) {
-        const uint16_t d = words[i] ^ flip;
-        if (to[i] != d) { to[i] = d;changed |= 1u << (i >> 3); }
-        words[i] = 0;
+    for (int i = 0;i < DIS_WORDS / 2;i++) {
+        const uint32_t d = from[i] ^ flip;
+        if (to[i] != d) { to[i] = d;changed |= 1u << (i >> 2); }
+        from[i] = 0;
     }
     if (changed != 0) __atomic_fetch_or(&disChanged[line],(uint8_t)changed,__ATOMIC_RELEASE);
 }
@@ -130,7 +134,7 @@ void KEEPINRAM(DISLine)(uint32_t at) {
     isHalf = isNextHalf;isInverse = isNextInverse;
     isWordBlocked = false;
     _Wake(TASK_CURSOR);
-    _CheckRoom();
+    _CheckRoom(_Shown());
 }
 
 void KEEPINRAM(DISBlock)(uint32_t task) {
@@ -138,7 +142,7 @@ void KEEPINRAM(DISBlock)(uint32_t task) {
         isWordBlocked = true;
         if (!isLineBlocked) _Wake(TASK_HORIZONTAL);
     } else isLineBlocked = true;
-    _CheckRoom();
+    _CheckRoom(_Shown());
 }
 
 void KEEPINRAM(DISPutWord)(uint32_t d) {
@@ -146,7 +150,7 @@ void KEEPINRAM(DISPutWord)(uint32_t d) {
     if (place < shown) { if (d != 0) late++;place = shown; }
     if (place < most) words[place] = d;
     place++;
-    _CheckRoom();
+    _CheckRoom(shown);
 }
 
 void DISSetMode(uint32_t d) { isNextHalf = (d & 0x8000) != 0;isNextInverse = (d & 0x4000) != 0; }
@@ -164,7 +168,10 @@ void KEEPINRAM(DISSetCursorX)(uint32_t d) { _Cursor()->x = ~d & 0x3FF; }
 void KEEPINRAM(DISSetCursor)(uint32_t d) { _Cursor()->bits = d; }
 
 int DISGetClocks(void) { return lineClocks; }
-void DISSetClocks(int n) { lineClocks = n;scale = ((LINE_CLOCKS << 16) + n - 1) / n; }
+void DISSetClocks(int n) {
+    lineClocks = n;scale = ((LINE_CLOCKS << 16) + n - 1) / n;
+    for (int i = 0;i <= DIS_WORDS;i++) roomAt[i] = (lineOf[i] * lineClocks + LINE_CLOCKS - 1) / LINE_CLOCKS + 1;
+}
 
 uint32_t DISGetFields(void) { return fields; }
 uint32_t DISGetLate(void) { return late; }

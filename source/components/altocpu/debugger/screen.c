@@ -109,9 +109,9 @@ static void _MicroRegisters(void) {
     static const char *const names[ALTO_TASKS] = { "EMULATOR","1","2","3","SECTOR","5","6","ETHERNET","REFRESH","WORD","CURSOR","HORIZONTAL","VERTICAL","PARITY","DISK","17" };
     _Register(REGISTERS + 22,5,"T",alto.t,6);
     _Register(REGISTERS + 22,6,"L",alto.l & 0xFFFF,6);
-    _Register(REGISTERS + 22,7,"M",alto.m[0],6);
+    _Register(REGISTERS + 22,7,"M",ALTOGetM(),6);
     _Register(REGISTERS + 22,8,"C",alto.l >> 16,1);
-    _Register(REGISTERS + 22,10,"D",alto.md & 0xFFFF,6);
+    _Register(REGISTERS + 22,10,"D",*alto.mdAt,6);
     _Register(REGISTERS + 22,11,"A",alto.mar,6);
     _Register(REGISTERS + 22,12,"N",alto.tasks[alto.task].modify,4);
     _Text(REGISTERS,15,"TASK",DBG_ADDRESS,DBG_BACKGROUND);_Text(REGISTERS + 5,15,names[alto.task],DBG_DATA,DBG_BACKGROUND);

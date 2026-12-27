@@ -35,7 +35,7 @@ enum { CONTROL_1K,CONTROL_2K,CONTROL_3K,CONTROLS };                             
 //
 typedef struct {
     const uint16_t *source;                                                         // What goes on the bus, if it is that simple
-    uint16_t next;                                                                  // The next one's address, before what is ORed in
+    uint16_t next;                                                                  // The next one's address, before what is ORed in : in bytes from the bank's start
     uint16_t constant;                                                              // From the constant ROM, or $FFFF : ANDed with the bus
     const void *code;                                                               // Where to go to do it
     uint8_t function;                                                               // FUNCTION_... : what comes after the ALU, if that is by itself
@@ -48,15 +48,18 @@ typedef struct {
 #define OP_LOADL        (0x40)
 #define OP_TALU         (0x80)                                                      // T is loaded from the ALU, and not the bus
 
-typedef struct {                                                                    // A task that isn't running
-    uint16_t pc,modify;                                                             // Its next microinstruction, and what will be ORed into that one's next
+_Static_assert((sizeof(ALTOOP) & (sizeof(ALTOOP) - 1)) == 0,"What is ORed into next is in bytes too");
+
+typedef struct {
+    uint16_t pc,modify;                                                             // If it isn't running : its next microinstruction, and what will be ORed into that one's next
+    uint32_t m;                                                                     // Only the emulator's is a register, its bottom 16 bits : the rest are never read
+    uint16_t *normal,*extended;                                                     // The banks of memory that it uses
 } ALTOTASK;
 
 typedef struct {
     uint16_t r[32];
     uint32_t l;                                                                     // L, and the carry of the ALU when it was loaded, in bit 16
     uint32_t t;
-    uint16_t m[ALTO_TASKS];                                                         // Only m[0] is a register : the rest are never read
     uint32_t ir,skip,carry;                                                         // The Nova's. Its accumulators and PC are in R
 
     uint32_t now;                                                                   // Microinstructions, or cycles of 170ns, since it was turned on
@@ -70,8 +73,8 @@ typedef struct {
     uint32_t memoryAt;                                                              // When the last memory cycle started
     uint32_t mar;                                                                   // Its address
     uint16_t *memoryBase;                                                           // and bank
-    uint32_t md;                                                                    // The two words that it read. The next one asked for is the lower half
-    uint16_t *normal[ALTO_TASKS],*extended[ALTO_TASKS];                             // The banks of memory that each task uses
+    _Alignas(4) uint16_t md[2];                                                                 // The two words that it read, the even one first
+    const uint16_t *mdAt;                                                           // The one that will be asked for. The next is the other
 
     const ALTOOP *fresh;                                                            // The first after a change of task
     uint32_t waiting,following;                                                     // PENDING_... for the next microinstruction, and for this one's end
@@ -105,6 +108,7 @@ bool ALTOAtNova(uint32_t task,uint32_t address);                                
 uint32_t ALTOAddress(uint32_t task);                                                // A task's next microinstruction, with its bank
 void ALTODecode(uint32_t address);                                                  // It has been written
 extern uint8_t altoDispatches[1024],altoSources[1024];                              // What IDISP and ACSOURCE OR into NEXT, by IR 0-9
+static inline uint16_t ALTOGetM(void) { return alto.tasks[TASK_EMULATOR].m; }
 static inline uint8_t ALTODispatch(uint32_t ir) { return altoDispatches[ir >> 6]; }
 static inline uint8_t ALTOSource(uint32_t ir) { return altoSources[ir >> 6]; }
 

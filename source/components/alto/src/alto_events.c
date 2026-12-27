@@ -21,19 +21,35 @@ uint32_t evtNext = 0;
 static uint32_t due[EVENTS];
 static uint32_t isSet = 0;                                                          // A bit each
 
+//
+//      The lowest bit that is set. (The board has no instruction for it, and the compiler's function is in flash.)
+//
+static const uint8_t lowest[1 << EVENTS] = {
+    #define TWO(n)      n,0
+    #define FOUR(n)     TWO(n),TWO(1)
+    #define EIGHT(n)    FOUR(n),FOUR(2)
+    #define SIXTEEN(n)  EIGHT(n),EIGHT(3)
+    #define HALF(n)     SIXTEEN(n),SIXTEEN(4)
+    HALF(0),HALF(5),HALF(6),HALF(5)
+};
+_Static_assert(EVENTS == 7,"The table is for seven");
+
 static void KEEPINRAM(_FindNext)(void) {
-    evtNext = alto.now + NEVER;
+    uint32_t next = alto.now + NEVER;
     for (uint32_t bits = isSet;bits != 0;bits &= bits - 1) {
-        const uint32_t at = due[__builtin_ctz(bits)];
-        if ((int32_t)(at - evtNext) < 0) evtNext = at;
+        const uint32_t at = due[lowest[bits]];
+        if ((int32_t)(at - next) < 0) next = at;
     }
+    evtNext = next;
 }
 
 void EVTReset(void) { isSet = 0;evtNext = alto.now + NEVER; }
 
 void KEEPINRAM(EVTSet)(int which,uint32_t at) {
-    due[which] = at;isSet |= 1u << which;
-    if ((int32_t)(at - evtNext) < 0) evtNext = at; else _FindNext();
+    const uint32_t bit = 1u << which,next = evtNext;
+    const bool wasNext = (isSet & bit) && due[which] == next;                       // Only then is another perhaps the next now
+    due[which] = at;isSet |= bit;
+    if ((int32_t)(at - next) < 0) evtNext = at; else if (wasNext) _FindNext();
     if ((int32_t)(evtNext - alto.stop) < 0) alto.stop = evtNext;
 }
 void KEEPINRAM(EVTCancel)(int which) { if (isSet & (1u << which)) { isSet &= ~(1u << which);_FindNext(); } }
@@ -41,7 +57,7 @@ void KEEPINRAM(EVTCancel)(int which) { if (isSet & (1u << which)) { isSet &= ~(1
 void KEEPINRAM(EVTRun)(uint32_t now) {
     static void (*const events[EVENTS])(uint32_t at) = { DISLine,DISRoom,DSKSector,DSKLate,DSKWord,DSKSeek,ETHWord };
     for (uint32_t bits = isSet;bits != 0;bits &= bits - 1) {
-        const int n = __builtin_ctz(bits);
+        const int n = lowest[bits];
         if ((int32_t)(now - due[n]) >= 0 && (isSet & (1u << n))) { isSet &= ~(1u << n);events[n](due[n]); }
     }
     _FindNext();

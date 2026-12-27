@@ -153,14 +153,14 @@ static bool _Each(uint32_t task,uint32_t address) { at = address & 1023;return c
 
 static bool _IsSame(void) {
     return memcmp(alto.r,model.r,sizeof(model.r)) == 0 && memcmp(alto.s[0] + 1,model.s + 1,62) == 0 && alto.t == model.t && (alto.l & 0xFFFF) == model.l &&
-           (alto.l >> 16) == model.carryOut && alto.m[0] == model.m && alto.ir == model.ir && alto.skip == model.skip && alto.carry == model.carry &&
+           (alto.l >> 16) == model.carryOut && ALTOGetM() == model.m && alto.ir == model.ir && alto.skip == model.skip && alto.carry == model.carry &&
            alto.tasks[0].pc == model.pc && alto.tasks[0].modify == model.modify;
 }
 
 int main(void) {
     static const uint8_t f1s[] = { 0,0,0,2,3,4,5,6,4,5,7,7,013,016 },f2s[] = { 0,0,1,2,3,4,5,7,010,011,012,012,013,013,014,015,016,016 },sources[] = { 0,0,0,1,1,1,2,3,4,6,7 };
     if (!ALTOInitialise()) return 1;
-    for (int i = 0;i < ALTO_TASKS;i++) alto.normal[i] = alto.extended[i] = memory;
+    for (int i = 0;i < ALTO_TASKS;i++) alto.tasks[i].normal = alto.tasks[i].extended = memory;
     const uint8_t *none[20];
     static uint8_t rom[1024];
     for (int i = 0;i < 20;i++) none[i] = rom;
@@ -177,7 +177,7 @@ int main(void) {
         }
         alto.bank[0] = BANK_RAM0;
         for (int i = 0;i < 32;i++) { alto.r[i] = _Random();alto.s[0][i] = _Random(); }
-        alto.t = _Random() & 0xFFFF;alto.l = _Random() & 0x1FFFF;alto.m[0] = alto.l;
+        alto.t = _Random() & 0xFFFF;alto.l = _Random() & 0x1FFFF;alto.tasks[0].m = alto.l;
         memcpy(model.r,alto.r,64);memcpy(model.s,alto.s[0],64);
         model.t = alto.t;model.l = model.m = alto.l;model.carryOut = alto.l >> 16;model.ir = alto.ir;model.skip = alto.skip;model.carry = alto.carry;
         model.pc = alto.tasks[0].pc;model.modify = alto.tasks[0].modify;

@@ -52,7 +52,7 @@ void MEMPowerUp(void) { for (int i = 0;i < MEM_BANKS;i++) memset(memBanks[i],0,M
 
 static void _SetBanks(int task,uint16_t d) {
     registers[task] = d;
-    alto.normal[task] = memBanks[(d >> 2) & 3];alto.extended[task] = memBanks[d & 3];
+    alto.tasks[task].normal = memBanks[(d >> 2) & 3];alto.tasks[task].extended = memBanks[d & 3];
 }
 void MEMReset(void) { for (int i = 0;i < ALTO_TASKS;i++) _SetBanks(i,0); }
 

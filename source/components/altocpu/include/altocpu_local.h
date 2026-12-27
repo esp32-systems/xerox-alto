@@ -25,7 +25,7 @@ enum { FUNCTION_NONE,FUNCTION_LOAD,FUNCTION_TASK,FUNCTION_TASK_LOAD,FUNCTION_MAR
 //
 //      The microinstructions that are run most have their own code, all in one piece.
 //
-enum { GET_PLAIN,GET_MD,GET_GENERAL,GET_AC,GET_DISP };                              // Which front it is, without the ALU
+enum { GET_PLAIN,GET_MD,GET_GENERAL,GET_AC,GET_DISP,GET_CONSTANT };                 // Which front it is, without the ALU
 #define WHOLE_KEY(get,aluf,function,loads)  (((get) << 13) | ((aluf) << 9) | ((function) << 4) | (loads))
 #define LOADS_TASK      (8)                                                         // With OP_LOADT and so on, shifted down : F1 is TASK, if the function is only an F2
 
