@@ -18,7 +18,7 @@
 import glob,os,shutil,subprocess,sys,tempfile
 
 REPOSITORY = "esp32-systems/xerox-alto"
-NAME = "xerox-alto-board"
+NAME = "alto-board"
 
 def Esptool():
     found = shutil.which("esptool") or next(iter(glob.glob(os.path.expanduser("~/.platformio/penv/*/esptool*"))),None)
