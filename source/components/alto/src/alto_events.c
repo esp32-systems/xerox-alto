@@ -1,0 +1,109 @@
+// *******************************************************************************************
+// *******************************************************************************************
+//
+//      Name :      alto_events.c
+//      Purpose :   What happens at a time, and what the tasks' special functions do
+//      Date :      27th December 2026
+//      Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
+//
+// *******************************************************************************************
+// *******************************************************************************************
+//
+//      There are few, so the next is found by looking at them all.
+//
+
+#include "common_module.h"
+#include "alto_module.h"
+
+#define NEVER           (0x40000000)                                                // This far ahead of the time that it is
+
+uint32_t evtNext = 0;
+static uint32_t due[EVENTS];
+static uint32_t isSet = 0;                                                          // A bit each
+
+static void KEEPINRAM(_FindNext)(void) {
+    evtNext = alto.now + NEVER;
+    for (uint32_t bits = isSet;bits != 0;bits &= bits - 1) {
+        const uint32_t at = due[__builtin_ctz(bits)];
+        if ((int32_t)(at - evtNext) < 0) evtNext = at;
+    }
+}
+
+void EVTReset(void) { isSet = 0;evtNext = alto.now + NEVER; }
+
+void KEEPINRAM(EVTSet)(int which,uint32_t at) {
+    due[which] = at;isSet |= 1u << which;
+    if ((int32_t)(at - evtNext) < 0) evtNext = at; else _FindNext();
+    if ((int32_t)(evtNext - alto.stop) < 0) alto.stop = evtNext;
+}
+void KEEPINRAM(EVTCancel)(int which) { if (isSet & (1u << which)) { isSet &= ~(1u << which);_FindNext(); } }
+
+void KEEPINRAM(EVTRun)(uint32_t now) {
+    static void (*const events[EVENTS])(uint32_t at) = { DISLine,DISRoom,DSKSector,DSKLate,DSKWord,DSKSeek,ETHWord };
+    for (uint32_t bits = isSet;bits != 0;bits &= bits - 1) {
+        const int n = __builtin_ctz(bits);
+        if ((int32_t)(now - due[n]) >= 0 && (isSet & (1u << n))) { isSet &= ~(1u << n);events[n](due[n]); }
+    }
+    _FindNext();
+}
+
+// *******************************************************************************************
+//
+//                                      For the processor
+//
+// *******************************************************************************************
+
+void DEVStart(uint32_t bus) { ETHStart(bus); }                                      // (and others that aren't here)
+uint16_t DEVHostAddress(void) { return 0xFF00 | ETHGetHost(); }
+
+void KEEPINRAM(DEVTaskStarts)(uint32_t task) {
+    if (task == TASK_CURSOR || task == TASK_HORIZONTAL || task == TASK_VERTICAL) alto.wake &= ~(1u << task);
+    else if (task == TASK_SECTOR) DSKSectorStarts();
+}
+
+void KEEPINRAM(DEVBlock)(uint32_t task) {
+    if (task == TASK_WORD || task == TASK_HORIZONTAL) DISBlock(task);
+    else if (task == TASK_DISK) DSKWordBlocks();
+}
+
+/**
+ * @brief      It isn't quite a reset : what is in the registers stays. The sector task gets to its start straight away.
+ */
+void DEVSoftReset(void) {
+    MEMReset();ETHReset();
+    alto.wake = (alto.wake | (1u << TASK_SECTOR)) & ~(1u << TASK_DISK);
+}
+
+uint32_t KEEPINRAM(DEVBus)(uint32_t task,uint32_t bs,uint32_t f1) {
+    if (task == TASK_DISK || task == TASK_SECTOR) return (bs == 3) ? DSKStatus() : DSKData();
+    return (task == TASK_ETHERNET && bs == 4) ? ETHRead() : 0xFFFF;
+}
+uint32_t DEVBusLate(uint32_t task,uint32_t f1) { return (task == TASK_ETHERNET) ? ETHBus(f1) : 0xFFFF; }
+
+void KEEPINRAM(DEVFunction1)(uint32_t task,uint32_t f1,uint32_t bus) {
+    if (task == TASK_DISK || task == TASK_SECTOR) DSKFunction1(f1,bus);
+    else if (task == TASK_ETHERNET) ETHFunction1(f1);
+}
+
+uint32_t KEEPINRAM(DEVFunction2)(uint32_t task,uint32_t f2,uint32_t bus) {
+    switch (task) {
+        case TASK_WORD:
+            if (f2 == 8) DISPutWord(bus);
+            break;
+        case TASK_CURSOR:
+            if (f2 == 8) DISSetCursorX(bus);
+            if (f2 == 9) DISSetCursor(bus);
+            break;
+        case TASK_HORIZONTAL:
+            if (f2 == 9) { DISSetMode(bus);return bus >> 15; }
+            return f2 == 8 && DISIsEven();
+        case TASK_VERTICAL:
+            return f2 == 8 && DISIsEven();
+        case TASK_DISK:
+        case TASK_SECTOR:
+            return DSKFunction2(task,f2);
+        case TASK_ETHERNET:
+            return ETHFunction2(f2,bus);
+    }
+    return 0;
+}

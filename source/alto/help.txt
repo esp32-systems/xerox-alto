@@ -1,0 +1,18 @@
+
+  -disk <path>      the first disk, on the storage : .dsk or .dsk44
+  -disk1 <path>     and the second
+  -boot <address>   start from this disk address (in octal), as holding keys down did
+  -control-memory <n>  the microcode's : 0 is 1K of ROM and 1K of RAM, 1 is 2K and 1K, 2 is 1K and 3K
+  -host <n>         its number on the Ethernet, in octal
+  -shown <s>        exact, on a display of 1152 x 864, or whole, on 1280 x 720
+  -real-disk        the disks as slow as they were
+  -turbo            the processor as fast as it will go
+  -speed <n>        run at n times the speed, 1-16 ; 0 is flat out
+  -frames <n>       run for n frames, then close
+  -screenshot <f>   save the display (a PPM file) when it closes
+  -dump <f>         save the memory when it closes
+  -type <text>      type this, 2 seconds after it starts : \n is RETURN
+
+Print Screen is the menu, and Scroll Lock the debugger. Ctrl-Escape turns it off and on, and Pause is
+its reset button. Ctrl-F12 is turbo. Turning the wheel, SHIFT and the left button, or ALT, is the
+mouse's middle button.

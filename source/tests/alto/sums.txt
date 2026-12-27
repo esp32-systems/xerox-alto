@@ -1,0 +1,13 @@
+#
+#       What parts of some pictures were when they were looked at, and were right. run.py -show prints what they are now.
+#
+chess : 9b8520b09a4c
+mad : 5782a10b818d
+smalltalk : ea581c067777
+start-bcpl : 09cf196fa293
+start-bravox54 : 4b95d0a252dc
+start-diag : 33872476f94a
+start-games : e01f705f352c
+start-nonprog : dcfacc84aab8
+start-xmsmall : a4bbb9976ecb
+type : f6f80d6be11a
