@@ -142,6 +142,7 @@ int MAINPROGRAM(void) {
     _Options();
     INPRestart();
     if (speed >= 0) MCHSetSpeed(speed);
+    if (PCKWhere(0)[0] == '\0' && framesWanted == 0) MENAskForDisk();
     LOG("Alto started");
     MCHSTATISTICS *s = MCHGetStatistics(),last = *s;
     while (COMAppRunning()) {

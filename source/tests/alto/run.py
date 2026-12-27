@@ -106,12 +106,16 @@ def Bravo(work,port):
     m.Close()
 
 #
-#       Its errors are lines between "ether packets" and the rubbish below. In turbo, as the display has no time in some of its
-#       tests, and is torn. (As the real one's would be.)
+#       Its errors are lines between "ether packets" and the rubbish below, and they stay there. In turbo, as the display has no
+#       time in some of its tests, and is torn. (As the real one's would be.) So it is looked at until it isn't : with an error
+#       it never is the same.
 #
 def MadTest(work,port,control):
     m = Card(work,port,"diag").Machine("-turbo","-control-memory",str(control))
     m.Run(700);m.Type("madtest\n",5000)
+    for i in range(20):
+        if m.Sum(100,290) == SUMS.get("mad"): break
+        m.Run(130)
     Same(m,"MadTest, Xerox's test of the processor, finds nothing wrong : {0}".format(control),"mad",100,290)
     m.Close()
 

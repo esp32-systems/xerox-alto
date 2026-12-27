@@ -68,6 +68,7 @@ typedef struct {
 static bool open = false;
 static bool changed = false;                                                        // It needs drawing.
 static bool settingsChanged = false;                                                // They need saving.
+static bool isAsking = false;                                                       // For a disk, when it started without one
 static bool wasPaused = false;                                                      // Before it was opened
 static int selected = 0;
 static uint8_t keyQueue[KEYS];                                                      // From the keyboard's handler
@@ -228,9 +229,11 @@ static void _Browse(void) {
     if (entries == NULL) entries = malloc(sizeof(ENTRY) * MAX_ENTRIES);
     if (entries == NULL) { _Say("There is no memory for it");return; }
     const char *last = PCKWhere(driveChosen);
-    snprintf(directory,sizeof(directory),"%s",(last[0] == '/') ? last : "/");       // It starts where the last one is.
+    snprintf(directory,sizeof(directory),"%s",(last[0] == '/') ? last : "/alto/");  // It starts where the last one is.
     char *slash = strrchr(directory,'/');
     slash[(slash == directory) ? 1 : 0] = '\0';
+    FSOBJECTINFO info;
+    if (strcmp(directory,"/") != 0 && FSStatus(directory,&info) < 0) strcpy(directory,"/");
     browsing = true;
     _ReadDirectory();
 }
@@ -357,10 +360,11 @@ static void _Open(void) {
 
 static void _Close(void) {
     if (!open) return;
-    open = browsing = false;
+    const bool wasAsking = isAsking;
+    open = browsing = isAsking = false;
     if (settingsChanged && !SETSave()) LOG("Can't save the settings");
     settingsChanged = false;
-    MCHPause(wasPaused);
+    if (!wasAsking) MCHPause(wasPaused);
     if (DSPGetFrameBuffer() != NULL) {                                              // (The picture may not cover it.)
         DSPFillRect(BOX_X,BOX_Y,BOX_WIDTH,BOX_HEIGHT,0);
         DSPFlush(BOX_Y,BOX_HEIGHT);
@@ -413,6 +417,17 @@ static void _MenuKey(uint8_t code) {
 }
 
 /**
+ * @brief      There is no disk in the first drive, so nothing can start : say so, and wait here. If control.py puts one in, it
+ *             closes by itself, and whether the machine is paused is as it says.
+ */
+void MENAskForDisk(void) {
+    _Open();
+    MCHPause(wasPaused);isAsking = true;
+    while (items[selected].choose != _Browse0) selected++;
+    _Say(STGIsAvailable() ? "It needs a disk. RETURN shows what there are" : "There is no SD card");
+}
+
+/**
  * @brief      Use any keys pressed, and draw it if it has changed. Call it all the time.
  *
  * @return     true if it is open, so the machine is stopped.
@@ -426,6 +441,7 @@ bool MENUpdate(void) {
             if (browsing) _BrowseKey(code); else _MenuKey(code);
         }
     }
+    if (isAsking && PCKWhere(0)[0] != '\0') _Close();
     if (open && changed) { changed = false;_Draw(); }
     return open;
 }

@@ -141,6 +141,7 @@ int INTTypingLeft(void) { return typingSize - typingAt; }
 //
 static void _TypeCharacter(char c,bool isKey) {
     if (c == '\n') c = '\r';
+    if (c == '`') c = '_';                                                          // Its left arrow, as on the keyboard
     const char *p = (c == 1) ? NULL : strchr(plain,c),*s = (c == 1) ? NULL : strchr(shifted,c);
     int key = 0,with = 0;
     if (c == 0x7F) key = K_DEL;
