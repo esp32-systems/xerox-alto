@@ -42,4 +42,6 @@ It runs 44 times as fast as an Alto on a Ryzen 2700X.
 
 ## On the board
 
-The first version was started on it : it shows the Executive, and says which ROMs are missing when there are none. It ran at 0.9 of real speed. The next was at real speed, 60 fields a second, in the Executive (68.8% of core 0), Bravo (64%) and Galaxian being played (76%). Smalltalk-76, at its windows, was at 0.97 to 0.99. It has been made quicker since, and hasn't been tried there yet.
+The first version was started on it : it shows the Executive, and says which ROMs are missing when there are none. It ran at 0.9 of real speed. The next was at real speed, 60 fields a second, in the Executive (68.8% of core 0), Bravo (64%) and Galaxian being played (76%). Smalltalk-76, at its windows, was at 0.97 to 0.99.
+
+It was then made quicker, and on 27th December 2026 Smalltalk-76 ran at real speed, 60 fields a second and all of them drawn, with core 0 73.1% busy. Bravo took 60%.

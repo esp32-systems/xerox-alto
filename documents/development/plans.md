@@ -20,7 +20,7 @@ What there is to do, in order. Each is ticked as it is done.
 - [x] 9. The Ethernet's controller, as some programs won't run without one
 - [x] 10. Tests, and the documents
 - [x] 11. The Windows version, tried under Wine
-- [ ] 12. The board. It starts, and shows the Executive. It is at real speed in the Executive, Bravo and Galaxian. Smalltalk-76 wasn't quite, has been made quicker, and is to be measured again
+- [x] 12. The board. It starts, and shows the Executive. It is at real speed in the Executive, Bravo, Galaxian and Smalltalk-76
 
 ## To be tried on the board
 
