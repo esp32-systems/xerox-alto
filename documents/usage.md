@@ -125,7 +125,10 @@ It needs a C compiler, CMake and SDL3. `build/alto --help` lists the options :
 
 ```
 control.py roms                          send the ROMs in build/roms, and it starts
-control.py disk 0 /alto/games.dsk        put a pack in
+control.py disk 0 /alto/games.dsk        put a pack in,
+control.py reset                         and start from it
 control.py type 'bravo\n'                type this. `_` is the left arrow
 control.py click 300 400 middle          a place on the Alto's screen
 ```
+
+`control.py disk` only changes the pack, as at a real drive. It doesn't restart the machine, though choosing a disk in the menu does : use `reset` after it.

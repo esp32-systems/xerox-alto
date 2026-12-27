@@ -31,7 +31,7 @@ Numbers are in hex (`$` or `0x` may go before them, `#` for decimal), but counts
 | Command | What it does |
 | --- | --- |
 | `busy` | if something is still to be written on the disk |
-| `disk [drive] [name \| -]` | what is in the drives (0 1), or change it |
+| `disk [drive] [name \| -]` | what is in the drives (0 1), or change it. The machine isn't restarted, though the menu does that : to start from a new disk, reset after it |
 | `eject [drive]` | take a disk out |
 | `start <file>` | start a file that is on the storage |
 

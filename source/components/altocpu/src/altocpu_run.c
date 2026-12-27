@@ -144,7 +144,8 @@ static inline bool _NovaShift(uint32_t *shifted,uint32_t l,uint32_t f1) {
 #define OP_AT(at)       (const ALTOOP *)((const uint8_t *)ops + (at))
 #define NEXT()          { if ((int32_t)(++now - alto.stop) >= 0) goto event;op = OP_AT(pc);pc = op->next;JUMP(op->code); }
 #define NEXT_MODIFIED() { if ((int32_t)(++now - alto.stop) >= 0) goto event;START(); }
-#define START()         { op = OP_AT(pc);pc = op->next | modify;modify = 0;JUMP(op->code); }
+#define START()         { op = OP_AT(pc);pc = op->next | modify;modify = 0;HIDE(modify);JUMP(op->code); }
+#define HIDE(x)         __asm__("" : "+r"(x))                                       // GCC would see that it is always 0, and set it again each time
 #define MODIFY(n)       modify = (n) * sizeof(ALTOOP)
 #define LOAD() { \
         if (op->r & OP_LOADT) { t = (op->r & OP_TALU) ? alu & 0xFFFF : bus;alto.controlAddress = alu; } \

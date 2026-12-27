@@ -29,8 +29,9 @@
 uint16_t *disPicture = NULL;
 uint8_t disChanged[DIS_HEIGHT];
 static uint8_t shownBy[LINE_CLOCKS],lineOf[DIS_WORDS + 1];                          // How many words have gone by a cycle, and when each goes
+#define PLACES          (DIS_WORDS + BUFFER_FULL + 3)
 typedef struct {
-    uint32_t shown[DIS_WORDS + 1];                                                  // How long after a line starts this many have been
+    uint32_t shown[PLACES];                                                         // How long after a line starts this many have been. 0 is more than there are
     uint32_t look[DIS_WORDS + 1];                                                   // and when to look for it
     int most;
 } TIMES;
@@ -150,9 +151,9 @@ void KEEPINRAM(DISBlock)(uint32_t task) {
 }
 
 /**
- * @brief      The next word, from the word task's F2. A line of a whole picture has 38 of these, so it is worth being quick.
+ * @brief      A word that comes too late, or when the line is full or has been stopped.
  */
-void KEEPINRAM(DEVWord)(uint32_t d) {
+static void __attribute__((noinline)) KEEPINRAM(_OddWord)(uint32_t d) {
     const TIMES *t = now.times;
     const uint32_t clock = alto.now - now.at;
     if (now.place < t->most) {
@@ -162,8 +163,21 @@ void KEEPINRAM(DEVWord)(uint32_t d) {
         }
         if (now.place < t->most) now.words[now.place] = d;
     }
-    now.place++;
+    if (now.place < PLACES - 2) now.place++;                                        // (No more would make a difference)
     _CheckRoom();
+}
+
+/**
+ * @brief      The next word, from the word task's F2. A line of a whole picture has 38 of these, so it is worth being quick.
+ */
+void KEEPINRAM(DEVWord)(uint32_t d) {
+    const TIMES *t = now.times;
+    const uint32_t clock = alto.now - now.at,place = now.place;
+    if (__builtin_expect(clock >= t->shown[place + 1] || now.blocked,0)) { _OddWord(d);return; }// (It is 0 past the line's end)
+    now.words[place] = d;now.place = place + 1;
+    if (place < BUFFER_FULL - 1 || clock >= t->shown[place - (BUFFER_FULL - 2)]) { alto.wake |= 1u << TASK_WORD;return; }
+    alto.wake &= ~(1u << TASK_WORD);
+    EVTSetRoom(now.at + t->look[place - (BUFFER_FULL - 2)]);
 }
 
 void DISSetMode(uint32_t d) { isNextHalf = (d & 0x8000) != 0;isNextInverse = (d & 0x4000) != 0; }

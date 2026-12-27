@@ -70,6 +70,10 @@ def BusyCommand(link,storage,words,args):
     n = int(link.Command("BUSY"),16)
     print(("Yes" if n & 1 else "No") + (", and something couldn't be written" if n & 2 else ""))
 
+@Command("disk [drive] [name | -]","what is in the drives (0 1), or change it. The machine isn't restarted, though the menu does that : to start from a new disk, reset after it","media",(0,2))
+def DiskCommand(link,storage,words,args):
+    Disk(link,storage,words,args)
+
 @Command("set <what> [n]","a setting, or change it. " + " ; ".join("{0} : {1}".format(n,w) for n,w in SETTINGS.items()),words = (1,2))
 def SetCommand(link,storage,words,args):
     if words[0].lower() not in SETTINGS: raise ControlError("set <" + " ".join(SETTINGS) + "> [n]")

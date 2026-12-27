@@ -36,10 +36,10 @@ By `control.py`, with pictures looked at.
 - With no ROMs it lists them, and starts when `control.py roms` has sent them. With no disk it asks for one.
 - The Windows version, under Wine : it starts, and its picture is the same as Linux's in every dot.
 - It compiles for the board, with no warnings.
-- When the processor was made quicker, the new one was compared with the old after every frame : registers, tasks, memory, the picture and the time. Eleven runs of 3000 to 4000 frames, on all eight packs, three with turbo, were the same throughout.
+- When the processor was made quicker, the new one was compared with the old after every frame : registers, tasks, memory, the picture and the time. Fourteen runs of 1500 to 5000 frames were the same throughout, on all eight packs, four with turbo. They had Bravo, BravoX, Smalltalk-76, Galaxian, Chess, MadTest and KEYTEST running, and the pictures were looked at to be sure.
 
 It runs 44 times as fast as an Alto on a Ryzen 2700X.
 
 ## On the board
 
-The first version was started on it : it shows the Executive, and says which ROMs are missing when there are none. It ran at 0.9 of real speed. The quicker one hasn't been tried there yet.
+The first version was started on it : it shows the Executive, and says which ROMs are missing when there are none. It ran at 0.9 of real speed. The next was at real speed, 60 fields a second, in the Executive (68.8% of core 0), Bravo (64%) and Galaxian being played (76%). Smalltalk-76, at its windows, was at 0.97 to 0.99. It has been made quicker since, and hasn't been tried there yet.
