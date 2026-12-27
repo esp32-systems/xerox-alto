@@ -246,6 +246,7 @@ typedef uint32_t __attribute__((may_alias)) PAIR;
 #define TASK_TOO(function,loads)    { if ((loads) & LOADS_TASK) CHANGE_TASK(); }
 #define ALU_IS_16(n)    ((n) <= 4 || (n) == 12)                                     // No more than 16 bits, with no carry
 #define WHOLE(get,aluf,function,loads) whole_##get##_##aluf##_##function##_##loads: { \
+        uint32_t bus = 0,alu;                                                       /* (Its own : the others are kept for the second part) */ \
         if (get == GET_PLAIN) { \
             if (function == FUNCTION_LOAD || function == FUNCTION_TASK_LOAD || function == FUNCTION_LOAD_AC || function == FUNCTION_SHIFT) bus = 0; \
             else BUS_SOURCE(); \
@@ -330,6 +331,9 @@ static void __attribute__((noinline,noclone)) KEEPINRAM(_Run)(bool isFinding) { 
         wholes = all;wholeCount = sizeof(all) / sizeof(all[0]);
         return;
     }
+    ALTOCPU *machine = &alto;
+    __asm__("" : "+r"(machine));                                                    // So that the compiler keeps it in a register
+    #define alto (*machine)
     uint32_t task = alto.task,now = alto.now,t = alto.t,l = alto.l,bus = 0,alu = 0;
     int patchedFunction = FUNCTION_NONE;
     ALTOTASK *self = &alto.tasks[task];
@@ -532,6 +536,8 @@ event:
     }
     START();
 }
+
+#undef alto
 
 void ALTOFindCode(void) { _Run(true); }
 void ALTORun(uint32_t until) { alto.isChecking = false;alto.until = alto.stop = until;_Run(false); }
