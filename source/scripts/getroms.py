@@ -11,8 +11,8 @@
 #
 #       getroms.py [-disks] [directory]
 #
-#       The ROMs are what was in 20 chips. They go in build/roms/alto, where the PC's emulator looks as well as
-#       in /roms/alto on its storage, and "control.py roms" sends them from there to the SD card. With -disks the disk
+#       The ROMs are what was in 20 chips. They go in build/roms/xerox-alto, where the PC's emulator looks as well as
+#       in /roms/xerox-alto on its storage, and "control.py roms" sends them from there to the SD card. With -disks the disk
 #       packs are fetched as well, into build/disks. They are Xerox's, and not for selling : see documents/roms.md. What is
 #       there already isn't fetched. With a directory they go in it, and not in build.
 #
@@ -67,5 +67,5 @@ def Fetch(place,directory,wanted):
 for w in sys.argv[1:]:
     if w.startswith("-") and w != "-disks": sys.exit("getroms.py [-disks] [directory]     fetches the ROMs, and the disk packs")
 words = [ w for w in sys.argv[1:] if w != "-disks" ]
-Fetch("ContraltoLib/ROM/AltoII/",os.path.join(words[0] if words else BUILD,"roms/alto"),ROMS)
+Fetch("ContraltoLib/ROM/AltoII/",os.path.join(words[0] if words else BUILD,"roms/xerox-alto"),ROMS)
 if "-disks" in sys.argv: Fetch("Contralto/Disks/",os.path.join(words[0] if words else BUILD,"disks"),DISKS)

@@ -64,9 +64,9 @@ class Card:
     """A new storage, with a copy of these packs."""
     def __init__(self,work,port,*packs):
         self.port,self.name = port,os.path.join(work,str(port))
-        os.makedirs(os.path.join(self.name,"alto"))
-        for p in packs: shutil.copy(os.path.join(DISKS,p + ".dsk"),os.path.join(self.name,"alto"))
-        self.first = "/alto/" + packs[0] + ".dsk" if packs else None
+        os.makedirs(os.path.join(self.name,"xerox-alto"))
+        for p in packs: shutil.copy(os.path.join(DISKS,p + ".dsk"),os.path.join(self.name,"xerox-alto"))
+        self.first = "/xerox-alto/" + packs[0] + ".dsk" if packs else None
     def Machine(self,*options,**more): return Machine(PROGRAM,self.port,self.name,*options,pack = more.pop("pack",self.first),**more)
 
 def Text(path):                                                                 # A pack's data, with the bytes as the Alto has them
@@ -99,7 +99,7 @@ def Bravo(work,port):
     m.Type("bravo\n",500);m.Type("iThe quick brown fox, 1973 : (a+b)*c = \"Jumps!\"\nA second line.",30);m.Key(KEYS["esc"],frames = 6);m.Run(60)
     m.Type("p",30);m.Type("check.txt");m.Key(KEYS["esc"]);m.Run(300)
     m.Type("q",30);m.Type("\n",400);m.Settle()
-    data = Text(os.path.join(card.name,"alto/nonprog.dsk"))
+    data = Text(os.path.join(card.name,"xerox-alto/nonprog.dsk"))
     Check("Bravo : what was typed and stored is on the pack",b"The quick brown fox, 1973 : (a+b)*c = \"Jumps!\"\rA second line." in data)
     m.Do("RESET");m.Run(700);m.Type("type check.txt\n",200)
     Same(m,"and it is there after it was turned off","type",200,340)
@@ -151,8 +151,8 @@ def Mouse(work,port):
 
 def Drives(work,port):
     card = Card(work,port,"nonprog","games")
-    m = card.Machine(second = "/alto/games.dsk");m.Run(700)
-    Check("Both drives have a pack",m.Do("DISK","1") == b"/alto/games.dsk".hex().upper() or bytes.fromhex(m.Do("DISK","1")) == b"/alto/games.dsk")
+    m = card.Machine(second = "/xerox-alto/games.dsk");m.Run(700)
+    Check("Both drives have a pack",m.Do("DISK","1") == b"/xerox-alto/games.dsk".hex().upper() or bytes.fromhex(m.Do("DISK","1")) == b"/xerox-alto/games.dsk")
     m.Do("DISK","1","-".encode().hex());Check("and it can be taken out",m.Do("DISK","1") == "")
     m.Close()
 
@@ -176,7 +176,7 @@ try:
     PartOne(work)
     if "micro" not in sys.argv:
         if not os.path.exists(PROGRAM): sys.exit("There is no build/alto : make -C source/alto emulator")
-        if not os.path.isdir(DISKS) or not os.path.isdir(os.path.join(BUILD,"roms/alto")): sys.exit("The rest needs source/scripts/getroms.py -disks")
+        if not os.path.isdir(DISKS) or not os.path.isdir(os.path.join(BUILD,"roms/xerox-alto")): sys.exit("The rest needs source/scripts/getroms.py -disks")
         with concurrent.futures.ThreadPoolExecutor(4) as pool:                  # (A port each)
             jobs = [ pool.submit(f,work,*a) for f,*a in ((MadTest,6600,2),(MadTest,6601,0),(MadTest,6603,1),(Games,6602),(Starts,6610),(Ways,6620),(Bravo,6621),(Smalltalk,6622),
                                                          (Mouse,6623),(Drives,6624),(Batch,6625)) ]

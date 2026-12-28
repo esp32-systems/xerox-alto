@@ -116,9 +116,9 @@ static void _NewDisk(void) {
     char name[FS_MAXFILENAMESIZE+1];
     FSOBJECTINFO info;
     if (!STGIsAvailable()) { _Say("There is no storage");return; }
-    FSCreateDirectory("/alto");
+    FSCreateDirectory("/xerox-alto");
     for (int i = 1;i < 100;i++) {
-        snprintf(name,sizeof(name),"/alto/disk%d.dsk",i);
+        snprintf(name,sizeof(name),"/xerox-alto/disk%d.dsk",i);
         if (FSStatus(name,&info) >= 0) continue;
         if (!PCKNew(name,false) || !PCKInsert(1,name)) _Say("It can't be made"); else { settingsChanged = true;_Say("%s is in drive 1",_Last(name)); }
         return;
@@ -229,7 +229,7 @@ static void _Browse(void) {
     if (entries == NULL) entries = malloc(sizeof(ENTRY) * MAX_ENTRIES);
     if (entries == NULL) { _Say("There is no memory for it");return; }
     const char *last = PCKWhere(driveChosen);
-    snprintf(directory,sizeof(directory),"%s",(last[0] == '/') ? last : "/alto/");  // It starts where the last one is.
+    snprintf(directory,sizeof(directory),"%s",(last[0] == '/') ? last : "/xerox-alto/");  // It starts where the last one is.
     char *slash = strrchr(directory,'/');
     slash[(slash == directory) ? 1 : 0] = '\0';
     FSOBJECTINFO info;

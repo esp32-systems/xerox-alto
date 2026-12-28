@@ -19,7 +19,7 @@ from control import *
 
 NAME = "Alto"
 GREETING = "ALTOCONTROL"
-ROMS = "alto"
+ROMS = "xerox-alto"
 HAS = "start turbo profile regs type mouse menu"
 FRAME_RATE = 60
 CPU = "The processor"
@@ -29,7 +29,7 @@ FLAGS = None
 ADDRESS_DIGITS = 6
 LOAD_AT = None
 TYPING = None                                                                   # It says how many are left
-START_DIRECTORY = "/alto"
+START_DIRECTORY = "/xerox-alto"
 DRIVES = { "0":"0","1":"1" }
 
 SETTINGS = { "control":"the microcode's memory, when it restarts : 0 is 1K of ROM and 1K of RAM, 1 is 2K and 1K, 2 is 1K and 3K",

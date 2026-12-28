@@ -37,7 +37,7 @@ bool MCHLoadROMs(void (*idle)(void)) {
         { "U54",1024 },{ "U74",1024 },{ "U75",1024 },{ "U73",1024 },{ "U52",1024 },{ "U70",1024 },{ "U71",1024 },{ "U72",1024 },
         { "C0",256 },{ "C1",256 },{ "C2",256 },{ "C3",256 },{ NULL,0 }
     };
-    if (!ROMLoad("alto",roms,idle)) return false;
+    if (!ROMLoad("xerox-alto",roms,idle)) return false;
     const uint8_t *data[20];
     for (int i = 0;i < 20;i++) data[i] = roms[i].data;
     ALTOSetROMs(data,data + 16);

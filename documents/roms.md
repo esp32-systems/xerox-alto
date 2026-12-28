@@ -2,10 +2,10 @@
 
 **None of them is part of this**, in the program or its repository. They are Xerox's.
 
-One command, `getroms.py`, fetches them. Then they are copied to the SD card : the ROMs to `/roms/alto`, and the disks to `/alto`, with the one to start with called `alto.dsk`. On the PC that is `build/roms/alto`, and disks can be anywhere in the storage directory.
+One command, `getroms.py`, fetches them. Then they are copied to the SD card : the ROMs to `/roms/xerox-alto`, and the disks to `/xerox-alto`, with the one to start with called `alto.dsk`. On the PC that is `build/roms/xerox-alto`, and disks can be anywhere in the storage directory.
 
 ```
-python3 source/scripts/getroms.py -disks            to build/roms/alto and build/disks
+python3 source/scripts/getroms.py -disks            to build/roms/xerox-alto and build/disks
 python3 source/scripts/getroms.py -disks card       or to another directory
 ```
 

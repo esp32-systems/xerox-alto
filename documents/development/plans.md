@@ -24,7 +24,7 @@ What there is to do, in order. Each is ticked as it is done.
 
 ## To be tried on the board
 
-1. ~~That it starts at all, with no ROMs and with `/alto/alto.dsk`.~~ It does.
+1. ~~That it starts at all, with no ROMs and with `/xerox-alto/alto.dsk`.~~ It does.
 2. **The speed.** The log says how busy core 0 is, every few seconds. Try it waiting, in Smalltalk, in Galaxian, and with the disk working. It should be under 100%, at 60 fields a second.
 3. The picture, on the monitor : 1152 x 864, steady, with no lines missing.
 4. A real mouse : its speed, and the middle button by Shift, by the wheel and by Alt. A real keyboard.

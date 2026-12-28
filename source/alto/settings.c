@@ -25,10 +25,10 @@
 #define DIRECTORY       "/"
 #define FILE_NAME       "/alto.cfg"
 #else
-#define DIRECTORY       "/alto"    
-#define FILE_NAME       "/alto/alto.cfg"                                        // The rest of the card is for other things.
+#define DIRECTORY       "/xerox-alto"    
+#define FILE_NAME       "/xerox-alto/alto.cfg"                                        // The rest of the card is for other things.
 #endif
-#define USUAL_DISK      "/alto/alto.dsk"
+#define USUAL_DISK      "/xerox-alto/alto.dsk"
 #define FILE_SIZE       (1024)                                                      // The most that is read
 
 static const struct {
