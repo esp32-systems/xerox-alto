@@ -1,5 +1,9 @@
 # Changes
 
+## 28th December 2026 : version 1.1
+
+- **Shift-Pause goes to the launcher's menu**, on a board that has the launcher.
+
 ## 27th December 2026 : version 1.0
 
 - **The first version** (27th December 2026). An Alto II with its real microcode, one or two disk drives, its whole screen on a display of 1152 x 864, the keyboard and mouse, an Ethernet with one machine on it that knows the time, a menu, a debugger and `control.py`.

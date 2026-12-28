@@ -132,3 +132,7 @@ control.py click 300 400 middle          a place on the Alto's screen
 ```
 
 `control.py disk` only changes the pack, as at a real drive. It doesn't restart the machine, though choosing a disk in the menu does : use `reset` after it.
+
+## The launcher
+
+On a board with the launcher, which keeps several systems in its flash, **Shift-Pause goes to the launcher's menu**. The machine is stopped at once, as when the board is reset. Without the launcher it does nothing.
