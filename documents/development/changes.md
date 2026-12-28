@@ -2,7 +2,7 @@
 
 ## Not released yet
 
-- **Its directories on the SD card have the same name as the project** : `/alto` is now `/xerox-alto`, and `/roms/alto` is `/roms/xerox-alto`. Rename yours, or it won't find your files.
+- **On the SD card, everything is in `/xerox-alto`** : the ROMs in `/xerox-alto/system`, which were in `/roms`. It was `/alto` for the rest. Move yours, or it won't find them.
 
 ## 28th December 2026 : version 1.1
 

@@ -12,7 +12,7 @@
 #       getroms.py [-disks] [directory]
 #
 #       The ROMs are what was in 20 chips. They go in build/roms/xerox-alto, where the PC's emulator looks as well as
-#       in /roms/xerox-alto on its storage, and "control.py roms" sends them from there to the SD card. With -disks the disk
+#       in /xerox-alto/system on its storage, and "control.py roms" sends them from there to the SD card. With -disks the disk
 #       packs are fetched as well, into build/disks. They are Xerox's, and not for selling : see documents/roms.md. What is
 #       there already isn't fetched. With a directory they go in it, and not in build.
 #

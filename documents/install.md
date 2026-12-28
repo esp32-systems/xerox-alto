@@ -15,7 +15,7 @@ The downloads are on this project's page on GitHub, under "Releases" : `alto-boa
 
    On Windows it is `python getroms.py -disks card`.
 
-That one command fetches everything. It makes a folder called `card`, with `roms` and `disks` in it, to copy to the SD card or to the emulator's folder, as below. `roms.md` says what they are, and what their licence allows.
+That one command fetches everything. It makes a folder called `card`, with `roms` and `disks` in it, for the SD card or the emulator's folder, as below. `roms.md` says what they are, and what their licence allows.
 
 ## Installing it on the board
 
@@ -72,8 +72,8 @@ Espressif, who make the board's processor, have a web page called esptool-js tha
 ### The SD card
 
 1. Format an SD card as FAT32, as most are when you buy them.
-2. Copy the folder `roms`, from `card`, to it. The files are then in `/roms/xerox-alto`.
-3. Make a folder called `alto` on the SD card. Copy the files in `card/disks` to it, and call one of them `alto.dsk`. That is the one that it starts with. `nonprog.dsk` is a good one to begin with.
+2. Make a folder called `xerox-alto` on it, and inside that a folder called `system`. Copy the files in `card/roms/xerox-alto` to `system`.
+3. Copy the files in `card/disks` to `xerox-alto`, and call one of them `alto.dsk`. That is the one that it starts with. `nonprog.dsk` is a good one to begin with.
 4. Put the card in the board.
 
 You also need a USB keyboard and a USB mouse, and a monitor that can show 1152 x 864. `usage.md` says what to do if yours can't.
