@@ -43,5 +43,6 @@ void DBGSetIdle(void (*function)(void));                                        
 void DBGStartStopped(void);                                                         // Start in the debugger (-debug)
 void DBGExecute(int32_t clocks);                                                    // Run the CPU for this long, or not if it is stopped
 bool DBGIsShowing(void);                                                            // The debugger's screen is on the display.
+void DBGKeyPressed(uint8_t code);                                                   // For every key, as it goes down, that isn't the menu's
 bool DBGIsStopped(void);
 void DBGNewFrame(void);                                                             // CY is from here

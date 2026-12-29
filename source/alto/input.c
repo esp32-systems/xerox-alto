@@ -55,9 +55,12 @@ static void _KeyChanged(uint8_t code,uint8_t modifiers,bool isDown) {           
     if (code == KEY_LEFTSHIFT) isShift[0] = isDown;
     if (code == KEY_RIGHTSHIFT) isShift[1] = isDown;
     #ifdef CPU_DEBUGGER
-    if (isDown && DBGIsStopped()) return;
+    if (isDown && DBGIsStopped()) { DBGKeyPressed(code);return; }
     #endif
     if (isDown && MENKey(code)) return;
+    #ifdef CPU_DEBUGGER
+    if (isDown) DBGKeyPressed(code);
+    #endif
     if (isDown && code == KEY_ESC && (modifiers & CTRL)) { resetWanted = true;return; }
     if (isDown && code == KEY_F12 && (modifiers & CTRL)) { turboWanted = true;return; }
     if (code == KEY_PAUSE) { if (isDown) buttonWanted = true;return; }
