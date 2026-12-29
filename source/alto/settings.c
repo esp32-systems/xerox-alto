@@ -28,7 +28,8 @@
 #define DIRECTORY       "/xerox-alto"    
 #define FILE_NAME       "/xerox-alto/alto.cfg"                                        // The rest of the card is for other things.
 #endif
-#define USUAL_DISK      "/xerox-alto/alto.dsk"
+#define USUAL_DISK      STG_ROMS "xerox-alto/alto.dsk"
+#define OLD_DISK        "/xerox-alto/alto.dsk"                                     // Or here, with the others
 #define FILE_SIZE       (1024)                                                      // The most that is read
 
 static const struct {
@@ -101,7 +102,7 @@ void SETLoad(void) {
             _Set(line,atoi(value));
         }
     }
-    if (!hasDisk && !PCKInsert(0,USUAL_DISK)) LOG("There is no disk");
+    if (!hasDisk && !PCKInsert(0,USUAL_DISK) && !PCKInsert(0,OLD_DISK)) LOG("There is no disk");
 }
 
 /**

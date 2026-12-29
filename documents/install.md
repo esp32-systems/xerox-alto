@@ -72,8 +72,8 @@ Espressif, who make the board's processor, have a web page called esptool-js tha
 ### The SD card
 
 1. Format an SD card as FAT32, as most are when you buy them.
-2. Make a folder called `xerox-alto` on it, and inside that a folder called `system`. Copy the files in `card/roms/xerox-alto` to `system`.
-3. Copy the files in `card/disks` to `xerox-alto`, and call one of them `alto.dsk`. That is the one that it starts with. `nonprog.dsk` is a good one to begin with.
+2. Make a folder called `systems` on it, inside that one called `roms`, and inside that one called `xerox-alto`. Copy the files in `card/roms/xerox-alto` there.
+3. Make a folder called `xerox-alto` at the top, and copy the files in `card/disks` to it, and call one of them `alto.dsk`. That is the one that it starts with. `nonprog.dsk` is a good one to begin with.
 4. Put the card in the board.
 
 You also need a USB keyboard and a USB mouse, and a monitor that can show 1152 x 864. `usage.md` says what to do if yours can't.
