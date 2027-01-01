@@ -48,7 +48,7 @@ def Same(m,name,which,top = 0,bottom = 808):
 
 def PartOne(work):
     r = subprocess.run([ "gcc","-O2","-Wall","-Wno-unused-function","-DRUNTIME","-fno-crossjumping","-fno-gcse","-fno-reorder-blocks-and-partition" ] +
-                       [ "-I" + os.path.join(SOURCE,d) for d in ("components/altocpu/include","shared/systems/common/include","runtime/include") ] +
+                       [ "-I" + os.path.join(SOURCE,d) for d in ("components/altocpu/include","shared/systems/common/include","shared/runtime/include") ] +
                        [ os.path.join(HERE,"micro.c") ] + glob.glob(os.path.join(SOURCE,"components/altocpu/src/*.c")) + [ "-o",os.path.join(work,"micro") ])
     if r.returncode != 0: sys.exit("The processor's test can't be compiled")
     r = subprocess.run([ os.path.join(work,"micro") ],stdout = subprocess.PIPE,universal_newlines = True)

@@ -54,19 +54,11 @@ static volatile bool pressed[256];                                              
 static bool hit[256];                                                               // Those that were, at this look
 
 void DBGSetMachine(const DBGMACHINE *m) { dbgMachine = *m; }
-void DBGSetIdle(void (*function)(void)) { idle = function; }
-
-void DBGStartStopped(void) {
-    startStopped = true;
-}
-
-bool DBGIsShowing(void) {
-    return dbg.showing;
-}
-
-bool DBGIsStopped(void) {
-    return !dbg.running;
-}
+#define DBG_OWN_DBGSetMachine
+#define DBG_OWN_DBGSetPages
+#define DBG_OWN_DBGReadData
+static bool isAtBreak = false;
+#include "debugger_shared.h"
 
 uint32_t DBGGetPC(void) { return dbg.isMicro ? ALTOAddress(alto.task) : (NOVA_PC + alto.skip) & 0xFFFF; }
 
@@ -75,12 +67,6 @@ uint32_t DBGGetPC(void) { return dbg.isMicro ? ALTOAddress(alto.task) : (NOVA_PC
 //                                  Running and stopping
 //
 // *******************************************************************************************
-
-static void _Redraw(void) {
-    DBGDrawScreen();
-    DBGPlatformShow();
-    lastDraw = COMClock();
-}
 
 /**
  * @brief      Stop, with the screen showing the PC.
@@ -123,24 +109,6 @@ static int32_t _StepOverAddress(void) {
 }
 
 static const uint8_t digitKeys[8] = { KEY_0,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7 };
-
-/**
- * @brief      A key has been pressed. (This is in the keyboard's task.) It is kept until the debugger looks, so one that is
- *             let go again before that isn't missed.
- *
- * @param[in]  code  Its USB code
- */
-void DBGKeyPressed(uint8_t code) { pressed[code] = true; }
-
-/**
- * @brief      Take the keys pressed since last time, into hit[].
- */
-static void _TakeKeys(void) {
-    for (int i = 0;i < 256;i++) {
-        hit[i] = pressed[i];
-        if (hit[i]) pressed[i] = false;
-    }
-}
 
 /**
  * @brief      Check the keys (at most once a millisecond), acting on those that have gone
@@ -201,7 +169,6 @@ static void _Keys(void) {
 //
 // *******************************************************************************************
 
-static bool isAtBreak = false;
 static bool _IsBreak(uint32_t task,uint32_t address) {                              // Before each microinstruction
     if ((int32_t)address == dbg.breakpoint[1]) { dbg.isMicro = true;return isAtBreak = true; }
     if (!ALTOAtNova(task,address)) return false;
