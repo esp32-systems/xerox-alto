@@ -48,7 +48,7 @@ def Same(m,name,which,top = 0,bottom = 808):
 
 def PartOne(work):
     r = subprocess.run([ "gcc","-O2","-Wall","-Wno-unused-function","-DRUNTIME","-fno-crossjumping","-fno-gcse","-fno-reorder-blocks-and-partition" ] +
-                       [ "-I" + os.path.join(SOURCE,d) for d in ("components/altocpu/include","components/common/include","runtime/include") ] +
+                       [ "-I" + os.path.join(SOURCE,d) for d in ("components/altocpu/include","shared/systems/common/include","runtime/include") ] +
                        [ os.path.join(HERE,"micro.c") ] + glob.glob(os.path.join(SOURCE,"components/altocpu/src/*.c")) + [ "-o",os.path.join(work,"micro") ])
     if r.returncode != 0: sys.exit("The processor's test can't be compiled")
     r = subprocess.run([ os.path.join(work,"micro") ],stdout = subprocess.PIPE,universal_newlines = True)
@@ -64,8 +64,8 @@ class Card:
     """A new storage, with a copy of these packs."""
     def __init__(self,work,port,*packs):
         self.port,self.name = port,os.path.join(work,str(port))
-        os.makedirs(os.path.join(self.name,"xerox-alto"))
-        for p in packs: shutil.copy(os.path.join(DISKS,p + ".dsk"),os.path.join(self.name,"xerox-alto"))
+        os.makedirs(os.path.join(self.name,"software/xerox-alto"))
+        for p in packs: shutil.copy(os.path.join(DISKS,p + ".dsk"),os.path.join(self.name,"software/xerox-alto"))
         self.first = "/software/xerox-alto/" + packs[0] + ".dsk" if packs else None
     def Machine(self,*options,**more): return Machine(PROGRAM,self.port,self.name,*options,pack = more.pop("pack",self.first),**more)
 
@@ -99,7 +99,7 @@ def Bravo(work,port):
     m.Type("bravo\n",500);m.Type("iThe quick brown fox, 1973 : (a+b)*c = \"Jumps!\"\nA second line.",30);m.Key(KEYS["esc"],frames = 6);m.Run(60)
     m.Type("p",30);m.Type("check.txt");m.Key(KEYS["esc"]);m.Run(300)
     m.Type("q",30);m.Type("\n",400);m.Settle()
-    data = Text(os.path.join(card.name,"xerox-alto/nonprog.dsk"))
+    data = Text(os.path.join(card.name,"software/xerox-alto/nonprog.dsk"))
     Check("Bravo : what was typed and stored is on the pack",b"The quick brown fox, 1973 : (a+b)*c = \"Jumps!\"\rA second line." in data)
     m.Do("RESET");m.Run(700);m.Type("type check.txt\n",200)
     Same(m,"and it is there after it was turned off","type",200,340)
