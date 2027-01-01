@@ -66,7 +66,7 @@ class Card:
         self.port,self.name = port,os.path.join(work,str(port))
         os.makedirs(os.path.join(self.name,"xerox-alto"))
         for p in packs: shutil.copy(os.path.join(DISKS,p + ".dsk"),os.path.join(self.name,"xerox-alto"))
-        self.first = "/xerox-alto/" + packs[0] + ".dsk" if packs else None
+        self.first = "/software/xerox-alto/" + packs[0] + ".dsk" if packs else None
     def Machine(self,*options,**more): return Machine(PROGRAM,self.port,self.name,*options,pack = more.pop("pack",self.first),**more)
 
 def Text(path):                                                                 # A pack's data, with the bytes as the Alto has them
@@ -151,8 +151,8 @@ def Mouse(work,port):
 
 def Drives(work,port):
     card = Card(work,port,"nonprog","games")
-    m = card.Machine(second = "/xerox-alto/games.dsk");m.Run(700)
-    Check("Both drives have a pack",m.Do("DISK","1") == b"/xerox-alto/games.dsk".hex().upper() or bytes.fromhex(m.Do("DISK","1")) == b"/xerox-alto/games.dsk")
+    m = card.Machine(second = "/software/xerox-alto/games.dsk");m.Run(700)
+    Check("Both drives have a pack",m.Do("DISK","1") == b"/software/xerox-alto/games.dsk".hex().upper() or bytes.fromhex(m.Do("DISK","1")) == b"/software/xerox-alto/games.dsk")
     m.Do("DISK","1","-".encode().hex());Check("and it can be taken out",m.Do("DISK","1") == "")
     m.Close()
 

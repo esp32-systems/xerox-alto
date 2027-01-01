@@ -6,7 +6,7 @@ It is a Xerox Alto II : a microcoded processor, 128K bytes of memory (and 384K m
 
 It needs its microcode ROMs, and a disk pack : `roms.md`. Without the ROMs it lists those that it hasn't got, and starts when they are there. Without a disk in drive 0 the menu opens, for you to choose one.
 
-The usual disk is `/xerox-alto/alto.dsk`. Whatever you choose from the menu is used the next time.
+The usual disk is `/software/xerox-alto/alto.dsk`. Whatever you choose from the menu is used the next time.
 
 ## The Executive
 
@@ -63,13 +63,13 @@ The emulator has some for itself :
 
 ## The menu
 
-Arrow keys move and change, and Return chooses. What you choose is kept in `/xerox-alto/alto.cfg`. In a list, a letter goes to the next name that starts with it.
+Arrow keys move and change, and Return chooses. What you choose is kept in `/software/xerox-alto/alto.cfg`. In a list, a letter goes to the next name that starts with it.
 
 - **Restart** and **Reset button** are Ctrl-Escape and Pause.
 - **Disk 0** : another pack in the first drive. It restarts, as the operating system would be using the old one. **Disk 1** is put in without that.
-- **New disk in drive 1** makes a blank one, `/xerox-alto/disk1.dsk` and so on.
+- **New disk in drive 1** makes a blank one, `/software/xerox-alto/disk1.dsk` and so on.
 - **Disks' speed** : "Fast" doesn't wait for a sector to come round, or for the heads.
-- **Display** : 1152 x 864 shows all of the screen, dot for dot. If your monitor can't show that, 1280 x 720 shows all of it, smaller and softer. On the board it starts again to change. If the monitor stays blank, take the card out, and delete `/xerox-alto/alto.cfg` on another computer, or put `shown 1` in it, on a line by itself.
+- **Display** : 1152 x 864 shows all of the screen, dot for dot. If your monitor can't show that, 1280 x 720 shows all of it, smaller and softer. On the board it starts again to change. If the monitor stays blank, take the card out, and delete `/software/xerox-alto/alto.cfg` on another computer, or put `shown 1` in it, on a line by itself.
 - **Colours** : an Alto has only two.
 - **Microcode memory** : the sizes there were. 3K of RAM is the last, and what the later programs want. It needs a restart.
 - **Processor** : "Turbo" gives it all the time that there is. The screen and clock still go at the right speed.
@@ -125,7 +125,7 @@ It needs a C compiler, CMake and SDL3. `build/alto --help` lists the options :
 
 ```
 control.py roms                          send the ROMs in build/roms, and it starts
-control.py disk 0 /xerox-alto/games.dsk        put a pack in,
+control.py disk 0 /software/xerox-alto/games.dsk        put a pack in,
 control.py reset                         and start from it
 control.py type 'bravo\n'                type this. `_` is the left arrow
 control.py click 300 400 middle          a place on the Alto's screen
