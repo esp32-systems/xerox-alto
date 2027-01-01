@@ -13,6 +13,6 @@
   -dump <f>         save the memory when it closes
   -type <text>      type this, 2 seconds after it starts : \n is RETURN
 
-Print Screen is the menu, and Scroll Lock the debugger. Ctrl-Escape turns it off and on, and Pause is
+Ctrl-F11 is the menu, and Scroll Lock the debugger. Ctrl-Escape turns it off and on, and Pause is
 its reset button. Ctrl-F12 is turbo. Turning the wheel, SHIFT and the left button, or ALT, is the
 mouse's middle button.

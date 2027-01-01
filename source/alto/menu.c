@@ -9,12 +9,12 @@
 // *******************************************************************************************
 // *******************************************************************************************
 //
-//      Print Screen opens it, over the machine's display, and the machine stops while it is open.
+//      Ctrl-F11 opens it, over the machine's display, and the machine stops while it is open.
 //
 //          Up, down                        Move
 //          Return                          Do what is chosen, or change it
 //          Left, right                     Change it
-//          Print Screen or Escape          Close it
+//          Ctrl-F11 or Escape          Close it
 //
 //      The keyboard's handler only puts keys in a queue. They are used by the task that runs the machine, so
 //      nothing changes in the middle of a frame. (From the BBC emulator's menu.c.)
@@ -363,7 +363,7 @@ void MENAskForDisk(void) {
 bool MENUpdate(void) {
     while (keysOut != __atomic_load_n(&keysIn,__ATOMIC_ACQUIRE)) {
         const uint8_t code = keyQueue[keysOut++ % KEYS];
-        if (code == KEY_SYSRQ) { if (open) _Close(); else _Open(); }
+        if (code == KEY_MENU) { if (open) _Close(); else _Open(); }
         else if (open) {
             changed = true;message[0] = '\0';
             if (browsing) _BrowseKey(code); else _MenuKey(code);
