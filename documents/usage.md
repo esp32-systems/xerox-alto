@@ -106,6 +106,8 @@ It needs a C compiler, CMake and SDL3. `build/alto --help` lists the options :
 
 | | |
 | --- | --- |
+| `<file>` | Start this file, from anywhere on the PC. It can be before or after the options |
+| `-start <file>` | Start one that is on the storage |
 | `-disk <path>` `-disk1 <path>` | The packs, on the storage |
 | `-boot <address>` | Start from this disk address, in octal, as holding keys down did |
 | `-control-memory <n>` | 0 is 1K of ROM and 1K of RAM, 1 is 2K and 1K, and 2 is 1K and 3K |

@@ -31,7 +31,7 @@ void SYSOpen(bool headless);
 void SYSSetWindowSize(int width,int height);
 bool SERListen(int port);
 bool SERListenUart(int port);
-void SYSSetArguments(int argc,char *argv[]);                                        // For COMArgument()                                                           // -control : the serial link is TCP
+bool SYSSetArguments(int argc,char *argv[]);                                        // For COMArgument(). In the shared common/runtime
 int SYSPollUpdate(void);
 void SYSClose(void);
 void SYSRectangle(SDL_Rect *rc,int colour);
